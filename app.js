@@ -53,6 +53,11 @@ const Puente = {
     if (NATIVO) Android.agregarLibro();
     else avisar(T('En la PC de prueba no se pueden agregar libros.'));
   },
+  /* Un cuento de la galería: se descarga y se guarda igual que un archivo del teléfono. */
+  agregarDeInternet(url) {
+    if (NATIVO) Android.agregarDeInternet(url);
+    else avisar(T('En la PC de prueba no se pueden agregar libros.'));
+  },
   async eliminarLibro(id) {
     if (NATIVO) await Android.eliminarLibro(id);
     else localStorage.removeItem('estado-' + id);
@@ -326,7 +331,7 @@ const Biblioteca = {
     const altoMax = Math.round(ancho * 1.42);
     const sep = Math.round(limitar(W * 0.09, 28, 56));
     const porFila = Math.max(2, Math.floor((W - 44 + sep) / (ancho + sep)));
-    const items = LIBROS.map(l => ({ l })).concat([{ agregar: true }]);
+    const items = LIBROS.map(l => ({ l })).concat([{ agregar: true }, { galeria: true }]);
     const filasMin = Math.max(2, Math.ceil((H - 110) / (altoMax + 62)));
     const filas = Math.max(Math.ceil(items.length / porFila), filasMin);
     cont.style.setProperty('--alto-fila', (altoMax + 4) + 'px');
@@ -336,6 +341,7 @@ const Biblioteca = {
       const fila = crear('div', 'fila');
       for (const it of items.slice(f * porFila, (f + 1) * porFila)) {
         if (it.agregar) fila.appendChild(this.tarjetaAgregar(ancho, Math.round(ancho * 1.414)));
+        else if (it.galeria) fila.appendChild(this.tarjetaGaleria(ancho, Math.round(ancho * 1.414)));
         else {
           if (!it.l.color && viejos.get(it.l.id)) it.l.color = viejos.get(it.l.id);
           fila.appendChild(this.tarjetaLibro(it.l, ancho, it.l.id === resaltarId));
@@ -347,8 +353,8 @@ const Biblioteca = {
     }
     if (!LIBROS.length) {
       const av = crear('div', 'aviso-vacio', WEB ? T('📚 <b>Tu biblioteca todavía está vacía.</b><br>Toca el espacio con el <b>+</b> y elige un libro en PDF. ' +
-        'Si te lo enviaron por WhatsApp, primero ábrelo, toca compartir y elige <b>«Guardar en Archivos»</b>.') : T('📚 <b>Tu biblioteca todavía está vacía.</b><br>Cuando te envíen un libro por WhatsApp, tócalo y elige ' +
-        '<b>«Guardar en Mi Biblioteca»</b>. También puedes tocar el espacio con el <b>+</b> para buscarlo en el teléfono.'));
+        'Si te lo enviaron por WhatsApp, primero ábrelo, toca compartir y elige <b>«Guardar en Archivos»</b>. O empieza con los <b>cuentos gratis</b> 🎁.') : T('📚 <b>Tu biblioteca todavía está vacía.</b><br>Cuando te envíen un libro por WhatsApp, tócalo y elige ' +
+        '<b>«Guardar en Mi Biblioteca»</b>. También puedes tocar el espacio con el <b>+</b> para buscarlo en el teléfono, o empezar con los <b>cuentos gratis</b> 🎁.'));
       cont.insertBefore(av, cont.children[1] || null);
     }
     const marcas = LIBROS.reduce((s, l) => s + l.estado.marcadores.length, 0);
@@ -392,6 +398,13 @@ const Biblioteca = {
     el.style.setProperty('--w', ancho + 'px');
     el.style.setProperty('--h', alto + 'px');
     el.addEventListener('click', () => Puente.agregarLibro());
+    return el;
+  },
+  tarjetaGaleria(ancho, alto) {
+    const el = crear('button', 'agregar gratis', '<b>🎁</b>' + T('Cuentos gratis'));
+    el.style.setProperty('--w', ancho + 'px');
+    el.style.setProperty('--h', alto + 'px');
+    el.addEventListener('click', () => Galeria.abrir());
     return el;
   },
 };
@@ -2315,6 +2328,7 @@ window.atras = function () {
   if (!$('#panelMarcadores').classList.contains('oculto')) { PanelMarcadores.cerrar(); return true; }
   if (!$('#ayudaLector').classList.contains('oculto')) { cerrarAyuda(); return true; }
   if (Ajustes.abierto()) { Ajustes.cerrar(); return true; }
+  if (Galeria.abierta()) { Galeria.cerrar(); return true; }
   if (Registro.abierto()) return Registro.atras();
   if (Permiso.abierto()) return false;
   if (Lupa.abierta) { Lupa.cerrar(); return true; }
@@ -2333,6 +2347,7 @@ window.alImportar = async function (info) {
     caja.classList.add('oculto');
     if (Lector.l) await cerrarLibro(true);
     await Biblioteca.cargar(info.id);
+    Galeria.pintar();
     Sonido.tocar('pegar', 0.8);
     avisar(T(info.actualizado ? '📗 Libro actualizado a la nueva versión. Tus marcadores siguen ahí.' : '📗 ¡Nuevo libro en tu biblioteca!'), 4000);
   } else if (info.estado === 'error') {
@@ -2374,6 +2389,7 @@ async function iniciar() {
   Ajustes.iniciar();
   Audiolibro.iniciar();
   Diccionario.iniciar();
+  Galeria.iniciar();
   Registro.iniciar();
   Permiso.iniciar();
 

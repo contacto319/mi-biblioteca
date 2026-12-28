@@ -20,8 +20,8 @@ const EN = {
   'Pág. {p} de {P}': 'P. {p} of {P}',
   '¡NUEVO!': 'NEW!',
   'Agregar libro': 'Add a book',
-  '📚 <b>Tu biblioteca todavía está vacía.</b><br>Cuando te envíen un libro por WhatsApp, tócalo y elige <b>«Guardar en Mi Biblioteca»</b>. También puedes tocar el espacio con el <b>+</b> para buscarlo en el teléfono.':
-    '📚 <b>Your library is still empty.</b><br>When someone sends you a book on WhatsApp, tap it and choose <b>“Guardar en Mi Biblioteca”</b>. You can also tap the space with the <b>+</b> to find it on the phone.',
+  '📚 <b>Tu biblioteca todavía está vacía.</b><br>Cuando te envíen un libro por WhatsApp, tócalo y elige <b>«Guardar en Mi Biblioteca»</b>. También puedes tocar el espacio con el <b>+</b> para buscarlo en el teléfono, o empezar con los <b>cuentos gratis</b> 🎁.':
+    '📚 <b>Your library is still empty.</b><br>When someone sends you a book on WhatsApp, tap it and choose <b>“Guardar en Mi Biblioteca”</b>. You can also tap the space with the <b>+</b> to find it on the phone, or start with the <b>free stories</b> 🎁.',
   'En la PC de prueba no se pueden agregar libros.': "Books can't be added on the test computer.",
   '{n} páginas': '{n} pages',
   '📖 Abrir el libro': '📖 Open the book',
@@ -336,9 +336,31 @@ const EN = {
   'Los significados vienen del <b>Wikcionario</b> (es.wiktionary.org y en.wiktionary.org, por medio de kaikki.org) y las palabras más usadas, de <b>FrequencyWords</b>, de Hermit Dave. Están resumidos y adaptados, con licencia <b>CC BY-SA 4.0</b> (creativecommons.org/licenses/by-sa/4.0).<br><br>La pronunciación del inglés viene del <b>CMU Pronouncing Dictionary</b>, © 1993-2015 Carnegie Mellon University.':
     'Meanings come from <b>Wiktionary</b> (es.wiktionary.org and en.wiktionary.org, through kaikki.org) and the most used words from <b>FrequencyWords</b> by Hermit Dave. They are shortened and adapted, under the <b>CC BY-SA 4.0</b> license (creativecommons.org/licenses/by-sa/4.0).<br><br>English pronunciation comes from the <b>CMU Pronouncing Dictionary</b>, © 1993-2015 Carnegie Mellon University.',
 
+  // Cuentos gratis
+  'Cuentos gratis': 'Free stories',
+  '🎁 Cuentos gratis': '🎁 Free stories',
+  'Idioma de los cuentos': 'Language of the stories',
+  'Todos': 'All',
+  'En inglés': 'In English',
+  'En español': 'In Spanish',
+  'Muy fácil': 'Very easy',
+  'Fácil': 'Easy',
+  'Más texto': 'More text',
+  'Agregar': 'Add',
+  'Leer': 'Read',
+  '＋ Agregar': '＋ Add',
+  '📖 Leer': '📖 Read',
+  'Buscando los cuentos…': 'Looking for the stories…',
+  'Intentar otra vez': 'Try again',
+  'Para ver los cuentos hace falta internet. Revisa la conexión e inténtalo otra vez.': 'You need internet to see the stories. Check your connection and try again.',
+  'Estos cuentos son de sus autores, que los comparten gratis con la licencia CC BY 4.0. Vienen de <b>Book Dash</b> (bookdash.org) y <b>African Storybook</b> (africanstorybook.org). Los créditos están en la última hoja de cada libro.':
+    'These stories belong to their authors, who share them for free under the CC BY 4.0 license. They come from <b>Book Dash</b> (bookdash.org) and <b>African Storybook</b> (africanstorybook.org). The credits are on the last page of each book.',
+  'Descargando el cuento…': 'Downloading the story…',
+  'no se pudo descargar; revisa el internet': 'it could not be downloaded; check your internet',
+
   // Versión web (iPhone y iPad)
-  '📚 <b>Tu biblioteca todavía está vacía.</b><br>Toca el espacio con el <b>+</b> y elige un libro en PDF. Si te lo enviaron por WhatsApp, primero ábrelo, toca compartir y elige <b>«Guardar en Archivos»</b>.':
-    '📚 <b>Your library is still empty.</b><br>Tap the space with the <b>+</b> and choose a PDF book. If someone sent it on WhatsApp, open it first, tap share and choose <b>“Save to Files”</b>.',
+  '📚 <b>Tu biblioteca todavía está vacía.</b><br>Toca el espacio con el <b>+</b> y elige un libro en PDF. Si te lo enviaron por WhatsApp, primero ábrelo, toca compartir y elige <b>«Guardar en Archivos»</b>. O empieza con los <b>cuentos gratis</b> 🎁.':
+    '📚 <b>Your library is still empty.</b><br>Tap the space with the <b>+</b> and choose a PDF book. If someone sent it on WhatsApp, open it first, tap share and choose <b>“Save to Files”</b>. Or start with the <b>free stories</b> 🎁.',
   'No encontré una voz en este aparato para leer el libro.': "I couldn't find a voice on this device to read the book.",
   'Elige la voz': 'Choose the voice',
   'Toca una para escucharla.': 'Tap one to hear it.',

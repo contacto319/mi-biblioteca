@@ -182,6 +182,18 @@
   <div id="listaMarcadores"></div>
 </section>
 
+<!-- ============ CUENTOS GRATIS ============ -->
+<section id="galeria" class="hoja-panel oculto">
+  <header class="panel-cabecera">
+    <h2 data-t>🎁 Cuentos gratis</h2>
+    <button class="btn-redondo cerrar" data-cerrar-galeria aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+  </header>
+  <div id="galeriaFiltros" class="oculto" role="group" aria-label="Idioma de los cuentos">
+    <button data-filtro="todos" data-t>Todos</button><button data-filtro="en" data-t>En inglés</button><button data-filtro="es" data-t>En español</button>
+  </div>
+  <div id="galeriaLista"></div>
+</section>
+
 <!-- ============ AJUSTES ============ -->
 <section id="panelAjustes" class="hoja-panel lateral oculto">
   <header class="panel-cabecera">
@@ -210,6 +222,7 @@
 <script src="app.js"></script>
 <script src="audiolibro.js"></script>
 <script src="diccionario.js"></script>
+<script src="galeria.js"></script>
 <script src="registro.js"></script>
 <script src="permiso.js"></script>
 </body>

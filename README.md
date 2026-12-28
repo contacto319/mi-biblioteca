@@ -4,4 +4,4 @@ Lee tus libros PDF como si fueran de papel. Ábrela en Safari, toca **compartir*
 
 Los libros se guardan en tu aparato; no se suben a internet.
 
-© 2026 EducaT-e. Todos los derechos reservados: ver [LICENSE](LICENSE).
+© 2026 EducaT-e. Todos los derechos reservados: ver [LICENSE](LICENSE). Los cuentos de la carpeta «galeria» son de sus autores (CC BY 4.0): ver [sus créditos](galeria/CREDITOS.md).

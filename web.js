@@ -10,7 +10,7 @@
    --------------------------------------------------------- */
 (() => {
 'use strict';
-const CODIGO = 17, VERSION = '1.14';
+const CODIGO = 18, VERSION = '1.15';
 const UA = navigator.userAgent;
 const ES_APPLE = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1); // el iPad dice ser una Mac
 const INSTALADA = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
@@ -459,6 +459,24 @@ entrada.onchange = () => {
   if (f) importar(f);
 };
 
+/* Un cuento de la galería: se descarga entero (pesan de 0.2 a 2 MB) y sigue el mismo camino que un archivo. */
+async function agregarDeInternet(url) {
+  if (importando || !url.startsWith(aqui('galeria/'))) return;
+  window.alImportar({ estado: 'copiando', pct: 0, texto: 'Descargando el cuento…' });
+  const corte = new AbortController(), reloj = setTimeout(() => corte.abort(), 60000);
+  let f;
+  try {
+    const r = await fetch(url, { signal: corte.signal });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    f = new File([await r.blob()], url.split('/').pop(), { type: 'application/pdf' });
+  } catch (e) {
+    console.warn('galería', e);
+    window.alImportar({ estado: 'error', mensaje: 'no se pudo descargar; revisa el internet' });
+    return;
+  } finally { clearTimeout(reloj); }
+  await importar(f);
+}
+
 let importando = false;
 async function importar(f) {
   if (importando) return;
@@ -814,6 +832,7 @@ window.Android = {
   web: true,
   libros, guardarEstado, eliminarLibro,
   agregarLibro() { entrada.click(); },
+  agregarDeInternet,
   importar, // para las pruebas
   pdfjs, documento,
   ponerImagen, quitarImagen, ponerFondo,
