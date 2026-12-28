@@ -1,5 +1,6 @@
 /* ---------------------------------------------------------
    PERMISO: cada dispositivo pide permiso una vez y EducaT-e lo aprueba desde un correo (google/Permisos.gs).
+   - El código de cada dispositivo solo lo ve EducaT-e, en el correo y en la hoja: aquí no se muestra ni se guarda.
    - Se mandan el nombre, el correo, el tipo de aparato y un número al azar de este dispositivo. Nunca los libros.
    - Ya aprobado se lee sin internet; cada vez que hay conexión se confirma que el permiso sigue, y a los 30 días sin conexión se pide una.
    - Si se quita el permiso solo se cierra la app: los libros, marcadores y marcas no se borran.
@@ -29,7 +30,7 @@ const Permiso = {
     const ua = navigator.userAgent;
     if (/iPhone|iPod/.test(ua)) return 'iPhone';
     if (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return 'iPad';
-    const m = /Android [\d.]+; ([^;)]+?)(?: Build\/[^;)]*)?[;)]/.exec(ua);
+    const m = /Android [\d.]+; (.+?)(?: Build\/|; wv\)|\) AppleWebKit)/.exec(ua);
     if (/Android/.test(ua)) return 'Android' + (m && m[1].length > 1 && !/^wv$/.test(m[1]) ? ' · ' + m[1].trim() : '');
     return 'Computadora';
   },
@@ -79,7 +80,7 @@ const Permiso = {
     else if (r && ['pendiente', 'aprobado', 'rechazado', 'bloqueado'].includes(r.estado)) {
       const antes = this.datos().estado, ahora = Registro.datos() || {};
       this.revisado = Date.now();
-      this.guardar({ estado: r.estado, codigo: r.codigo, visto: Date.now(), falta: pide ? ahora.nombre + '|' + ahora.correo !== enviado : false });
+      this.guardar({ estado: r.estado, codigo: undefined /* lo guardaba la 1.13 */, visto: Date.now(), falta: pide ? ahora.nombre + '|' + ahora.correo !== enviado : false });
       if (r.estado === 'aprobado') { if (this.abierto()) this.entrar(antes !== 'aprobado'); return; }
     }
     if (!this.aprobado()) this.mostrar();
@@ -102,12 +103,11 @@ const Permiso = {
     const [dibujo, titulo, texto] =
       e === 'aprobado' ? ['📶', 'Conéctate a internet un momento', 'Hace más de 30 días que la app no se conecta. Solo necesita confirmar tu permiso; tus libros siguen aquí.']
       : e === 'pendiente' ? ['⏳', 'Tu solicitud fue enviada', 'Cuando EducaT-e la apruebe, la app se abre sola. Puedes cerrarla y volver más tarde.']
-      : e === 'rechazado' ? ['🔒', 'Tu solicitud no fue aprobada', 'Si crees que es un error, comunícate con EducaT-e y di tu código.']
-      : e === 'bloqueado' ? ['🔒', 'Este dispositivo no tiene permiso', 'Tus libros y marcadores siguen guardados. Comunícate con EducaT-e y di tu código.']
+      : e === 'rechazado' ? ['🔒', 'Tu solicitud no fue aprobada', 'Si crees que es un error, comunícate con EducaT-e y di tu nombre y tu correo.']
+      : e === 'bloqueado' ? ['🔒', 'Este dispositivo no tiene permiso', 'Tus libros y marcadores siguen guardados. Comunícate con EducaT-e y di tu nombre y tu correo.']
       : ['✉️', 'Enviando tu solicitud…', 'La primera vez se necesita internet.'];
     $('#permisoTarjeta').innerHTML = `<div class="registro-dibujo">${dibujo}</div>
       <h2>${T(titulo)}</h2><p>${T(texto)}</p>
-      ${d.codigo ? `<p class="permiso-codigo">${T('Tu código:')} <b>${esc(d.codigo)}</b></p>` : ''}
       <p id="permisoRed" role="status">${this.sinRed ? T('No pude conectarme. Revisa el internet; lo intento otra vez en un momento.') : ''}</p>
       <button class="btn-grande" data-revisar>${T(e === 'porPedir' ? 'Intentar otra vez' : 'Revisar ahora')}</button>
       ${e === 'porPedir' || e === 'pendiente' ? `<button class="registro-enlace" data-cambiar>${T('Cambiar mi nombre o mi correo')}</button>` : ''}

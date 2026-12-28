@@ -1,5 +1,5 @@
 {
-  "codigo": 16,
-  "version": "1.13",
-  "novedades": "Para usar la app ahora se pide permiso: escribe tu nombre y tu correo, y cuando EducaT-e lo apruebe se abre sola. Es una sola vez en cada dispositivo. Tus libros, marcadores y marcas no se borran."
+  "codigo": 17,
+  "version": "1.14",
+  "novedades": "La pantalla para pedir permiso es más sencilla: ya no muestra el código del dispositivo. Tus libros, marcadores y marcas se quedan como están."
 }
