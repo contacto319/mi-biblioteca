@@ -834,3 +834,69 @@ body:is([data-librera="clara"], [data-librera="marmol"], [data-librera="vidrio"]
 body:is([data-librera="clara"], [data-librera="marmol"], [data-librera="vidrio"]) .estante::before { background: linear-gradient(to bottom, rgba(0,0,0,0), rgba(40,30,20,.18)); }
 body:is([data-librera="clara"], [data-librera="marmol"], [data-librera="vidrio"]) .agregar { color: #3a2a18; border-color: rgba(58,42,24,.55); background: rgba(255,255,255,.4); }
 body[data-librera="vidrio"] .agregar { color: #17465a; border-color: rgba(23,70,90,.5); }
+
+/* ---------------------------------------------------------
+   MODO DICCIONARIO
+   --------------------------------------------------------- */
+#btnDic {
+  position: absolute; z-index: 31; right: calc(236px + var(--sa-r, 0px)); bottom: calc(96px + var(--sa-b, 0px));
+  width: 62px; height: 62px; border-radius: 50%; color: #3a2210;
+  background: radial-gradient(circle at 35% 30%, #fff6dd, #e9cf9b 70%, #c9a465);
+  box-shadow: 0 4px 0 #8a6532, 0 8px 16px rgba(0,0,0,.45);
+  display: flex; align-items: center; justify-content: center; transition: opacity .25s, transform .25s;
+}
+#btnDic span { font: bold 25px/1 Georgia, serif; border-bottom: 3px solid #2f6e2a; padding-bottom: 3px; }
+#btnDic:active { transform: translateY(3px); box-shadow: 0 1px 0 #8a6532, 0 4px 8px rgba(0,0,0,.4); }
+#lector.sin-barras #btnDic { opacity: 0; transform: scale(.8); pointer-events: none; }
+#lector.marcando #btnDic, body.leyendo #btnDic { display: none; }
+
+#capaDic { position: absolute; inset: 0; z-index: 20; display: none; touch-action: none; }
+#barraDic { display: none; }
+#lector.consultando #capaDic { display: block; }
+#lector.consultando :is(#barraSup, #barraInf, #btnLapiz, #btnSeparador, #btnVoz, #btnDic, #pestanasDelante, .lupa-barra) { display: none; }
+#lector.consultando #barraDic {
+  position: absolute; z-index: 32; left: 0; right: 0; bottom: 0; color: #fbf1dc; display: flex; align-items: center; gap: 8px;
+  padding: 7px calc(10px + var(--sa-r, 0px)) max(8px, var(--sa-b, 0px)) calc(10px + var(--sa-l, 0px));
+  background: linear-gradient(rgba(40,22,9,.55), rgba(25,13,5,.85)), url(img/mesa.jpg) center / 500px auto;
+  box-shadow: 0 -6px 16px rgba(0,0,0,.45), inset 0 2px 0 rgba(255,255,255,.12); border-radius: 16px 16px 0 0;
+}
+#barraDic .btn-redondo { flex: 0 0 auto; width: 42px; height: 42px; }
+#barraDic .btn-redondo svg { width: 22px; height: 22px; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+#barraDic .dic-pista { flex: 1; min-width: 0; font-size: 14px; line-height: 1.15; }
+#dicPag { min-width: 54px; text-align: center; font-size: 14px; color: #ecc98a; }
+body.consultando #aviso { bottom: calc(86px + var(--sa-b, 0px)); }
+
+#tarjetaDic {
+  position: absolute; z-index: 34; left: 50%; width: min(460px, calc(100% - 20px)); max-height: 47%; overflow-y: auto; touch-action: pan-y;
+  transform: translateX(-50%); padding: 12px 16px 14px; border-radius: 16px; color: #33210f; text-align: left;
+  background: #fbf5e7 url(img/papel.png); background-blend-mode: multiply; box-shadow: 0 10px 30px rgba(0,0,0,.6), 0 0 0 1px rgba(90,60,25,.35);
+}
+#tarjetaDic.arriba { top: calc(10px + var(--sa-t, 0px)); }
+#tarjetaDic.abajo { bottom: calc(66px + max(var(--sa-b, 0px), 8px)); }
+#tarjetaDic.izquierda, #tarjetaDic.derecha { width: min(340px, 44%); top: 8px; max-height: calc(100% - 82px - var(--sa-b, 0px)); transform: none; }
+#tarjetaDic.izquierda { left: calc(8px + var(--sa-l, 0px)); }
+#tarjetaDic.derecha { left: auto; right: calc(8px + var(--sa-r, 0px)); }
+.dic-cerrar { position: absolute; right: 6px; top: 6px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #6b4a26; }
+.dic-cerrar svg { width: 24px; height: 24px; stroke-width: 2.6; stroke-linecap: round; }
+.dic-idiomas { display: inline-flex; border-radius: 10px; overflow: hidden; border: 1.5px solid #c4a676; margin-right: 44px; }
+.dic-idiomas button { padding: 7px 13px; font-size: 14px; color: #5b3d1c; background: #fffaf0; }
+.dic-idiomas button.elegido { background: #4a8a3f; color: #fff; font-weight: bold; }
+.dic-palabra { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.dic-palabra b { font: bold 29px/1.15 Georgia, serif; color: #2f5f2f; overflow-wrap: anywhere; }
+.dic-bocina { flex: 0 0 auto; width: 46px; height: 46px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 22px; color: #fff; background: #4a8a3f; box-shadow: 0 3px 0 #2f6128; }
+.dic-bocina[data-lento] { background: #f0dfba; box-shadow: 0 3px 0 #c4a676; }
+.dic-bocina:active { transform: translateY(2px); box-shadow: none; }
+.dic-bocina svg { width: 24px; height: 24px; stroke-width: 2.2; stroke-linecap: round; } .dic-bocina .relleno { fill: currentColor; }
+.dic-bocina.chica { width: 38px; height: 38px; margin-left: 6px; vertical-align: middle; } .dic-bocina.chica svg { width: 20px; height: 20px; }
+.dic-lee { margin-top: 4px; font-size: 17px; color: #7a4a12; }
+.dic-forma { margin-top: 8px; font-size: 15px; color: #6b4a26; }
+.dic-bloque { margin-top: 9px; padding-top: 8px; border-top: 1px solid rgba(90,60,25,.22); }
+.dic-bloque small { font-size: 12.5px; color: #8a6a42; }
+.dic-eq { font-size: 18px; line-height: 1.4; } .dic-eq span { font-size: 15px; color: #6b4a26; } .dic-eq i { display: block; font-size: 15px; font-style: normal; color: #7a4a12; }
+.dic-bloque p { margin: 4px 0 0; font-size: 16.5px; line-height: 1.4; }
+.dic-nada { margin: 10px 0 0; font-size: 16px; line-height: 1.4; }
+.dic-falta { margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: #f6e3bb; font-size: 14.5px; line-height: 1.7; }
+.dic-forma-buscar label { display: block; margin: 4px 44px 10px 0; font-size: 16px; }
+.dic-forma-buscar div { display: flex; gap: 8px; }
+.dic-forma-buscar input { flex: 1; min-width: 0; padding: 11px 12px; border-radius: 10px; border: 2px solid #c4a676; background: #fffdf8; font-size: 18px; color: #33210f; }
+body.noche #tarjetaDic { filter: sepia(.25) brightness(.93); }

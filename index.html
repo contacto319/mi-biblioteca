@@ -89,6 +89,9 @@
 
   <!-- Para marcar con el dedo: tapa el libro solo mientras se usa el lápiz -->
   <div id="capaMarcar"></div>
+  <!-- Modo diccionario: se toca una palabra y sale su tarjeta -->
+  <div id="capaDic"></div>
+  <div id="tarjetaDic" class="oculto" role="dialog" aria-label="Diccionario"></div>
   <div id="puntaHerramienta"></div>
 
   <div id="barraInf" class="barra">
@@ -104,6 +107,16 @@
   <button id="btnLapiz" aria-label="Marcar frases con lápiz o resaltador"></button>
   <button id="btnSeparador" aria-label="Poner el separador en esta página"></button>
   <button id="btnVoz" aria-label="Escuchar el libro (audiolibro)"><svg viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3" /><path class="relleno" d="M3.5 14.5h3.5v6.5H5a1.5 1.5 0 0 1-1.5-1.5zM20.5 14.5H17v6.5h2a1.5 1.5 0 0 0 1.5-1.5z" /></svg></button>
+  <button id="btnDic" aria-label="Diccionario: tocar una palabra para saber qué significa"><span>Aa</span></button>
+
+  <div id="barraDic" role="toolbar" aria-label="Diccionario">
+    <button id="dicEscribir" class="btn-redondo" aria-label="Escribir una palabra"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5L21 21" /></svg></button>
+    <span class="dic-pista" data-t>Toca una palabra</span>
+    <button id="dicAnt" class="btn-redondo" aria-label="Página anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg></button>
+    <span id="dicPag"></span>
+    <button id="dicSig" class="btn-redondo" aria-label="Página siguiente"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></svg></button>
+    <button id="dicListo" class="btn-listo" data-t>Listo</button>
+  </div>
 
   <div id="barraVoz" class="oculto" role="toolbar" aria-label="Audiolibro">
     <div class="voz-botones">
@@ -141,6 +154,7 @@
       <p><span class="ayuda-ico">✏️</span><span data-t>Con el <b>lápiz</b> puedes resaltar las frases más importantes, como en un libro de verdad.</span></p>
       <p><span class="ayuda-ico">📑</span><span data-t>Pon el <b>separador</b> en la página donde vas y el libro se abrirá ahí la próxima vez.</span></p>
       <p><span class="ayuda-ico">🎧</span><span data-t>Toca los <b>audífonos</b> y el libro se lee en voz alta, pasando las hojas solo.</span></p>
+      <p><span class="ayuda-ico">🔤</span><span data-t>Con el botón <b>Aa</b> tocas una palabra en español o en inglés, la oyes y ves qué significa.</span></p>
       <p><span class="ayuda-ico">📖</span><span data-t>Toca el centro para ver los botones y desliza la barra de abajo para <b>ojear</b>.</span></p>
       <button class="btn-grande" data-t>¡Entendido!</button>
     </div>
@@ -191,6 +205,7 @@
 <script src="idiomas.js"></script>
 <script src="app.js"></script>
 <script src="audiolibro.js"></script>
+<script src="diccionario.js"></script>
 <script src="registro.js"></script>
 </body>
 </html>

@@ -531,6 +531,7 @@ async function cerrarLibro(sinAnimacion) {
   if (!l || animando) return;
   Marcar.cerrar();
   Marcar.pila = [];
+  Diccionario.cerrar();
   try { Audiolibro.alCerrarLibro(); } catch (e) { console.warn('audiolibro', e); }
   animando = true;
   clearTimeout(L.timerGuardar);
@@ -817,6 +818,7 @@ const Lector = {
     this.decorar();
     if (Marcar.activo) Marcar.actualizar();
     Audiolibro.alVoltear();
+    Diccionario.alVoltear();
     this.l.estado.ultimaPagina = this.paginaActual();
     clearTimeout(this.timerGuardar);
     this.timerGuardar = setTimeout(() => Puente.guardarEstado(this.l), 400);
@@ -1127,7 +1129,7 @@ const Lupa = {
     $('#lector').classList.add('con-zoom');
     $('#btnLupa').classList.add('activo');
     this.ir(k, op);
-    if (!Marcar.activo) L.mostrarBarras(true); // así se ve que los botones siguen ahí
+    if (!Marcar.activo && !Diccionario.activo) L.mostrarBarras(true); // así se ve que los botones siguen ahí
   },
   /* Qué parte de la hoja (de 0 a 1) está debajo del dedo en el libro, para que al ampliar siga ahí. */
   puntoDe(k, x, y) {
@@ -1148,6 +1150,7 @@ const Lupa = {
     if (L.visibles().includes(k)) L.decorar(); else L.ponerEn(k);
     if (Marcar.activo) Marcar.actualizar();
     Audiolibro.alVoltear();
+    Diccionario.alVoltear();
   },
   cargar(op = {}) {
     const L = Lector, pdf = L.pdfDe(this.k), img = $('#lupaImg'), hoja = $('#lupaHoja');
@@ -1218,6 +1221,7 @@ const Lupa = {
   bordes() {
     const s = Pantalla.recorte, deLado = matchMedia('(orientation: landscape) and (max-height: 560px)').matches;
     const caja = Marcar.activo ? $('#barraMarcar') : Audiolibro.activo ? $('#barraVoz') : null;
+    if (Diccionario.activo) return { l: s.l, t: s.t, r: s.r, b: $('#barraDic').offsetHeight, lado: 0 };
     const lado = caja && deLado ? Math.max(0, window.innerWidth - caja.offsetLeft) : 0;
     return { l: s.l, t: s.t, r: lado || s.r, b: caja && !deLado ? caja.offsetHeight + 10 : s.b, lado };
   },
@@ -2245,7 +2249,8 @@ const Ajustes = {
       this.fila('👤', 'Tu registro', reg && reg.correo ? esc(reg.correo) : 'Sin correo', `<button id="ajRegistro" class="btn-chico">${T('Cambiar')}</button>`) +
       this.fila('❓', 'Ayuda para leer', 'Volver a ver cómo se usa el libro', `<button id="ajAyuda" class="btn-chico">${T('Ver la ayuda')}</button>`) +
       this.fila('ℹ️', 'Versión de la app', T('Versión {v}', { v: esc(v.nombre || '') }),
-        `<button id="ajVersion" class="btn-chico">${T('Buscar')}</button>`);
+        `<button id="ajVersion" class="btn-chico">${T('Buscar')}</button>`) +
+      this.fila('🔤', 'Créditos del diccionario', 'De dónde salen las palabras', `<button id="ajCreditos" class="btn-chico">${T('Ver')}</button>`);
 
     $$('[data-idioma]', L).forEach(b => { b.onclick = () => this.ponerIdioma(b.dataset.idioma); });
     $$('.muestras [data-librera]', L).forEach(b => { b.onclick = () => this.elegirEstilo('librera', b.dataset.librera); });
@@ -2260,6 +2265,9 @@ const Ajustes = {
     const vol = $('#ajVolumen', L);
     vol.oninput = () => { Sonido.volumen = vol.value / 100; };
     vol.onchange = () => { localStorage.setItem('volumen', String(Sonido.volumen)); Sonido.hoja(); };
+    $('#ajCreditos', L).onclick = () => Dialogo.preguntar(T('Créditos del diccionario'),
+      T('Los significados vienen del <b>Wikcionario</b> (es.wiktionary.org y en.wiktionary.org, por medio de kaikki.org) y las palabras más usadas, de <b>FrequencyWords</b>, de Hermit Dave. Están resumidos y adaptados, con licencia <b>CC BY-SA 4.0</b> (creativecommons.org/licenses/by-sa/4.0).<br><br>La pronunciación del inglés viene del <b>CMU Pronouncing Dictionary</b>, © 1993-2015 Carnegie Mellon University.'),
+      [{ texto: T('Listo'), valor: true }]);
     if (this.puedeVibrar()) $('#ajVibrar', L).onclick = () => {
       this.vibrar = !this.vibrar;
       localStorage.setItem('vibrar', this.vibrar ? 'si' : 'no');
@@ -2300,6 +2308,7 @@ window.atras = function () {
   if (!$('#importando').classList.contains('oculto')) return true;
   if (Dialogo.abierto) { Dialogo.cerrar(); return true; }
   if (Marcar.activo) { Marcar.cerrar(); return true; }
+  if (Diccionario.activo) { Diccionario.atras(); return true; }
   if (!$('#cuadricula').classList.contains('oculto')) { Cuadricula.cerrar(); return true; }
   if (!$('#panelMarcadores').classList.contains('oculto')) { PanelMarcadores.cerrar(); return true; }
   if (!$('#ayudaLector').classList.contains('oculto')) { cerrarAyuda(); return true; }
@@ -2345,7 +2354,7 @@ function cerrarAyuda() {
    --------------------------------------------------------- */
 function bloquearLibro() { return Lupa.abierta || hayVentana(); }
 function hayVentana() {
-  return Marcar.activo || Dialogo.abierto || !$('#cuadricula').classList.contains('oculto') ||
+  return Marcar.activo || Diccionario.activo || Dialogo.abierto || !$('#cuadricula').classList.contains('oculto') ||
     !$('#panelMarcadores').classList.contains('oculto') || !$('#ayudaLector').classList.contains('oculto');
 }
 
@@ -2361,6 +2370,7 @@ async function iniciar() {
   Actualizacion.iniciar();
   Ajustes.iniciar();
   Audiolibro.iniciar();
+  Diccionario.iniciar();
   Registro.iniciar();
 
   // Mientras hay una ventana encima, el libro no debe recibir los movimientos del dedo.

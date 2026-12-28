@@ -260,7 +260,7 @@ const EN = {
   'inglés': 'English',
   'español': 'Spanish',
   'Falta la voz en {idioma}': 'The {idioma} voice is missing',
-  'El teléfono tiene que descargar la voz en {idioma} una sola vez. Toca «Descargar la voz» y luego vuelve a tocar 🎧.':
+  'El teléfono tiene que descargar la voz en {idioma} una sola vez. Toca «Descargar la voz» y después inténtalo otra vez.':
     'The phone has to download the {idioma} voice just once. Tap “Download the voice” and then tap 🎧 again.',
   'La voz de este teléfono no sabe leer en {idioma}. Puedes elegir otra en los ajustes de Texto a voz.':
     "This phone's voice can't read {idioma}. You can choose another one in the Text-to-speech settings.",
@@ -271,6 +271,53 @@ const EN = {
 
   'Marcador': 'Bookmark',
   'Con un dedo marcas; con dos dedos mueves la hoja.': 'One finger marks; two fingers move the page.',
+
+  // Modo diccionario
+  'Diccionario: tocar una palabra para saber qué significa': 'Dictionary: tap a word to see what it means',
+  'Diccionario': 'Dictionary',
+  'Escribir una palabra': 'Type a word',
+  'Toca una palabra': 'Tap a word',
+  'Toca una palabra para oírla y ver qué significa.': 'Tap a word to hear it and see what it means.',
+  'Con el botón <b>Aa</b> tocas una palabra en español o en inglés, la oyes y ves qué significa.': 'With the <b>Aa</b> button you tap a word in Spanish or English, hear it and see what it means.',
+  'Esta página es un dibujo o una foto y no puedo leer sus letras. Toca 🔍 y escribe la palabra.': 'This page is a picture, so I can’t read its letters. Tap 🔍 and type the word.',
+  'No pude abrir el diccionario. Revisa el internet la primera vez que lo uses.': 'Couldn’t open the dictionary. Check your internet the first time you use it.',
+  'No pude abrir el diccionario.': 'Couldn’t open the dictionary.',
+  'Escuchar': 'Listen',
+  'Escuchar despacio': 'Listen slowly',
+  'Español': 'Spanish',
+  'Inglés': 'English',
+  'Se lee: «{t}»': 'Spanish speakers read it: “{t}”',
+  'En español:': 'In Spanish:',
+  'En inglés:': 'In English:',
+  'Parece un nombre: no está en el diccionario.': 'It looks like a name: it’s not in the dictionary.',
+  'Esta palabra no está en el diccionario, pero puedes escucharla.': 'This word isn’t in the dictionary, but you can listen to it.',
+  'Escribe una palabra en español o en inglés': 'Type a word in Spanish or English',
+  'Buscar': 'Search',
+  'A este teléfono le falta la voz en {idioma}.': 'This phone doesn’t have the {idioma} voice.',
+  'Ver cómo ponerla': 'See how to add it',
+  'nombre de algo': 'noun',
+  'acción (verbo)': 'verb',
+  'cómo es algo': 'adjective',
+  'cómo, cuándo o dónde': 'adverb',
+  'nombre propio': 'name',
+  'expresión': 'expression',
+  'palabra de enlace': 'linking word',
+  'número': 'number',
+  'Es el plural de «{base}».': 'Plural of “{base}”.',
+  'Es el pasado de «{base}».': 'Past of “{base}”.',
+  'Es de «{base}»: que lo está haciendo.': 'From “{base}”: doing it now.',
+  'Es de «{base}», con «he», «she» o «it».': 'From “{base}”, with “he”, “she” or “it”.',
+  'Es más que «{base}».': 'More than “{base}”.',
+  'Es lo más «{base}» de todos.': 'The most “{base}” of all.',
+  'Es «{base}» en pequeño o con cariño.': 'A small or loving way to say “{base}”.',
+  'De manera «{base}».': 'In a “{base}” way.',
+  'Muy, muy «{base}».': 'Very, very “{base}”.',
+  'Viene de «{base}».': 'It comes from “{base}”.',
+  'Créditos del diccionario': 'Dictionary credits',
+  'De dónde salen las palabras': 'Where the words come from',
+  'Ver': 'View',
+  'Los significados vienen del <b>Wikcionario</b> (es.wiktionary.org y en.wiktionary.org, por medio de kaikki.org) y las palabras más usadas, de <b>FrequencyWords</b>, de Hermit Dave. Están resumidos y adaptados, con licencia <b>CC BY-SA 4.0</b> (creativecommons.org/licenses/by-sa/4.0).<br><br>La pronunciación del inglés viene del <b>CMU Pronouncing Dictionary</b>, © 1993-2015 Carnegie Mellon University.':
+    'Meanings come from <b>Wiktionary</b> (es.wiktionary.org and en.wiktionary.org, through kaikki.org) and the most used words from <b>FrequencyWords</b> by Hermit Dave. They are shortened and adapted, under the <b>CC BY-SA 4.0</b> license (creativecommons.org/licenses/by-sa/4.0).<br><br>English pronunciation comes from the <b>CMU Pronouncing Dictionary</b>, © 1993-2015 Carnegie Mellon University.',
 
   // Versión web (iPhone y iPad)
   '📚 <b>Tu biblioteca todavía está vacía.</b><br>Toca el espacio con el <b>+</b> y elige un libro en PDF. Si te lo enviaron por WhatsApp, primero ábrelo, toca compartir y elige <b>«Guardar en Archivos»</b>.':

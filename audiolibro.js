@@ -125,11 +125,11 @@ const Audiolibro = {
       [{ texto: T('Cerrar'), clase: 'gris', valor: false }, { texto: T('Abrir ajustes de voz'), valor: true }]);
     if (abrir) Android.vozAjustes();
   },
-  async faltaIdioma(codigo) {
-    if (WEB) { WEB.vozAjustes(this.idioma); return; }
-    const nombre = this.idioma === 'en' ? T('inglés') : T('español');
+  async faltaIdioma(codigo, lengua = this.idioma) {
+    if (WEB) { WEB.vozAjustes(lengua); return; }
+    const nombre = lengua === 'en' ? T('inglés') : T('español');
     const abrir = await Dialogo.preguntar(T('Falta la voz en {idioma}', { idioma: nombre }),
-      codigo === -1 ? T('El teléfono tiene que descargar la voz en {idioma} una sola vez. Toca «Descargar la voz» y luego vuelve a tocar 🎧.', { idioma: nombre })
+      codigo === -1 ? T('El teléfono tiene que descargar la voz en {idioma} una sola vez. Toca «Descargar la voz» y después inténtalo otra vez.', { idioma: nombre })
         : T('La voz de este teléfono no sabe leer en {idioma}. Puedes elegir otra en los ajustes de Texto a voz.', { idioma: nombre }),
       [{ texto: T('Cerrar'), clase: 'gris', valor: false }, { texto: T(codigo === -1 ? 'Descargar la voz' : 'Abrir ajustes de voz'), valor: true }]);
     if (abrir) { if (codigo === -1) Android.vozInstalar(); else Android.vozAjustes(); }

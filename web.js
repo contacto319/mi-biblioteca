@@ -10,7 +10,7 @@
    --------------------------------------------------------- */
 (() => {
 'use strict';
-const CODIGO = 13, VERSION = '1.10';
+const CODIGO = 14, VERSION = '1.11';
 const UA = navigator.userAgent;
 const ES_APPLE = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1); // el iPad dice ser una Mac
 const INSTALADA = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
@@ -613,7 +613,7 @@ function vozParar() { frase = null; if (SS) SS.cancel(); }
 /* El iPhone solo deja hablar si la primera vez se pidió con un toque: se aprovecha el del botón 🎧. */
 let vozDesbloqueada = false;
 document.addEventListener('click', e => {
-  if (vozDesbloqueada || !SS || !e.target.closest('#btnVoz')) return;
+  if (vozDesbloqueada || !SS || !e.target.closest('#btnVoz, #btnDic')) return;
   vozDesbloqueada = true;
   const u = new SpeechSynthesisUtterance('.');
   u.volume = 0; u.rate = 2;
@@ -715,6 +715,16 @@ if ('serviceWorker' in navigator) {
   servicio = navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });
   servicio.catch(e => { servicio = null; console.warn('sin modo desconectado', e); });
 }
+/* La primera vez que se abre el modo diccionario se guarda completo en el aparato, para usarlo sin internet. */
+let dicGuardado = null;
+function guardarDiccionario() {
+  if (dicGuardado || !navigator.serviceWorker || !navigator.serviceWorker.controller) return dicGuardado;
+  dicGuardado = (async () => {
+    for (const n of ["LICENCIAS.txt", "en-a.json", "en-b.json", "en-c.json", "en-d.json", "en-e.json", "en-f.json", "en-g.json", "en-h.json", "en-i.json", "en-j.json", "en-k.json", "en-l.json", "en-m.json", "en-n.json", "en-o.json", "en-p.json", "en-q.json", "en-r.json", "en-s.json", "en-t.json", "en-u.json", "en-v.json", "en-w.json", "en-x.json", "en-y.json", "en-z.json", "es-a.json", "es-b.json", "es-c.json", "es-d.json", "es-e.json", "es-f.json", "es-g.json", "es-h.json", "es-i.json", "es-j.json", "es-k.json", "es-l.json", "es-m.json", "es-n.json", "es-o.json", "es-p.json", "es-q.json", "es-r.json", "es-s.json", "es-t.json", "es-u.json", "es-v.json", "es-w.json", "es-x.json", "es-y.json", "es-z.json"]) { await fetch(aqui('dic/' + n)).then(r => r.arrayBuffer()); await dormir(30); }
+  })();
+  dicGuardado.catch(() => { dicGuardado = null; });
+  return dicGuardado;
+}
 async function buscarActualizacion() {
   try {
     const r = await fetch(aqui('version.json') + '?t=' + Date.now(), { cache: 'no-store' });
@@ -784,7 +794,7 @@ window.Android = {
   esPantallaCompleta: () => localStorage.getItem('pantallaCompleta') === 'si',
   pantallaCompleta(si) { localStorage.setItem('pantallaCompleta', si ? 'si' : 'no'); },
   vibrar(ms) { if (navigator.vibrate) navigator.vibrate(ms); },
-  enviarRegistro,
+  enviarRegistro, guardarDiccionario,
   versionApp: () => JSON.stringify({ codigo: CODIGO, nombre: VERSION }),
   buscarActualizacion, descargarActualizacion,
   puedeInstalar: () => true,
