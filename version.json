@@ -1,5 +1,5 @@
 {
-  "codigo": 15,
-  "version": "1.12",
-  "novedades": "En iPhone y iPad, el menú de arriba ya no queda tapado por la hora y la batería, y hay otro botón abajo para regresar a la biblioteca."
+  "codigo": 16,
+  "version": "1.13",
+  "novedades": "Para usar la app ahora se pide permiso: escribe tu nombre y tu correo, y cuando EducaT-e lo apruebe se abre sola. Es una sola vez en cada dispositivo. Tus libros, marcadores y marcas no se borran."
 }

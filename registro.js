@@ -1,12 +1,12 @@
 /* ---------------------------------------------------------
    REGISTRO: la primera vez que se abre la app se pide una cuenta de Google o un correo, y el nombre.
-   Con el nombre se pinta el letrero («La biblioteca de Ana»). Todo se guarda en este teléfono.
-   Solo si la persona marca la casilla de permiso, su nombre y su correo se mandan a la lista de EducaT-e (Registros.java).
+   Con el nombre se pinta el letrero («La biblioteca de Ana») y con los dos se pide permiso para usar la app (permiso.js).
+   La casilla es aparte: solo si la persona la marca, entra en la lista de novedades de EducaT-e (Registros.java).
    En 'registro', envio es: 'no' (no aceptó), 'pendiente' (falta mandarlo) o 'enviado'.
    --------------------------------------------------------- */
 const Registro = {
   paso: null,        // null (cerrado) | 'elegir' | 'nombre'
-  via: null,         // 'google' | 'correo' | 'sin'
+  via: null,         // 'google' | 'correo'
   correo: '',
   cancelable: false, // true cuando se abre desde Ajustes para cambiar los datos
 
@@ -17,7 +17,7 @@ const Registro = {
     window.alCuenta = r => this.alCuenta(r);
     window.alEnviarRegistro = bien => this.alEnviar(bien);
     setTimeout(() => this.enviar(), 4000); // por si la vez pasada no había internet
-    if (!this.datos()) this.abrir(false);
+    if (!this.datos() || !Permiso.pedido()) this.abrir(false);
   },
   abrir(cancelable) {
     this.cancelable = cancelable;
@@ -32,9 +32,11 @@ const Registro = {
   /* Botón «atrás» del teléfono. Devuelve false si debe salir de la app. */
   atras() {
     if (this.paso === 'nombre') { this.elegir(); return true; }
-    if (this.cancelable) { this.cerrar(); return true; }
+    if (this.cancelable) { this.cancelar(); return true; }
     return false;
   },
+
+  cancelar() { this.cerrar(); if (!Permiso.aprobado()) Permiso.mostrar(); },
 
   /* ---------- paso 1: cómo registrarse ---------- */
   elegir() {
@@ -43,15 +45,14 @@ const Registro = {
     const c = $('#registroTarjeta');
     c.innerHTML = `<div class="registro-dibujo">📚</div>
       <h2>${T('¡Te damos la bienvenida!')}</h2>
-      <p>${T('Regístrate y la biblioteca llevará tu nombre.')}</p>
+      <p>${T('Regístrate para pedir permiso de usar la app. La biblioteca llevará tu nombre.')}</p>
       ${WEB ? '' : `<button class="btn-registro" data-via="google"><span>👤</span>${T('Usar mi cuenta de Google')}</button>`}
       <button class="btn-registro" data-via="correo"><span>✉️</span>${T('Escribir mi correo')}</button>
-      <button class="registro-enlace" data-via="sin">${T('Entrar sin correo')}</button>
       ${this.cancelable ? `<button class="registro-enlace" data-cancelar>${T('Cancelar')}</button>` : ''}
-      <small>🔒 ${T('Tus datos se quedan en este teléfono, a menos que tú aceptes enviarlos.')}</small>`;
+      <small>🔒 ${T('Para darte permiso se envían a EducaT-e tu nombre, tu correo y el tipo de aparato. Tus libros nunca se envían. Si eres menor de edad, que lo haga tu mamá o tu papá.')}</small>`;
     $$('[data-via]', c).forEach(b => { b.onclick = () => this.usar(b.dataset.via); });
     const x = $('[data-cancelar]', c);
-    if (x) x.onclick = () => this.cerrar();
+    if (x) x.onclick = () => this.cancelar();
   },
   usar(via) {
     const d = this.datos();
@@ -86,11 +87,11 @@ const Registro = {
           <input id="registroCorreo" type="email" inputmode="email" autocomplete="email" autocapitalize="off" maxlength="80" placeholder="${T('nombre@correo.com')}" value="${esc(this.correo)}">` : ''}
         <label for="registroNombre">${T('Tu nombre')}</label>
         <input id="registroNombre" type="text" autocomplete="given-name" autocapitalize="words" maxlength="20" value="${esc(nombre)}">
-        ${this.via !== 'sin' ? `<label class="registro-permiso"><input id="registroPermiso" type="checkbox"${this.acepto() ? ' checked' : ''}>
+        <label class="registro-permiso"><input id="registroPermiso" type="checkbox"${this.acepto() ? ' checked' : ''}>
           <span>${T('Acepto que <b>EducaT-e</b> guarde mi nombre y mi correo para avisarme de libros y novedades.')}
-          <i>${T('Es opcional. Si eres menor de edad, pide permiso a tu mamá o a tu papá.')}</i></span></label>` : ''}
+          <i>${T('Es opcional: el permiso para usar la app no depende de esto.')}</i></span></label>
         <p id="registroError" role="alert"></p>
-        <button type="submit" class="btn-grande">${T('Entrar a mi biblioteca')}</button>
+        <button type="submit" class="btn-grande">${T(Permiso.aprobado() ? 'Guardar' : 'Pedir permiso para entrar')}</button>
         <button type="button" class="registro-enlace" data-volver>${T('Volver')}</button>
       </form>`;
     const campo = $('#registroNombre', c), correo = $('#registroCorreo', c);
@@ -120,7 +121,7 @@ const Registro = {
   guardar(nombre, acepta) {
     if (document.activeElement) document.activeElement.blur(); // esconde el teclado
     Ajustes.guardarNombre(nombre);
-    const antes = this.datos() || {}, correo = this.via === 'sin' ? '' : this.correo;
+    const antes = this.datos() || {}, correo = this.correo;
     // Si ya se mandó esto mismo, no se repite en la lista.
     const igual = antes.envio === 'enviado' && antes.correo === correo && antes.nombre === Ajustes.nombre;
     localStorage.setItem('registro', JSON.stringify({
@@ -129,8 +130,8 @@ const Registro = {
     }));
     this.cerrar();
     this.enviar();
-    Sonido.tocar('abrir', 0.7);
-    avisar(T('¡Hola, {nombre}! Esta es tu biblioteca.', { nombre: Ajustes.nombre }), 3200);
+    if (Permiso.aprobado()) avisar(T('¡Hola, {nombre}! Esta es tu biblioteca.', { nombre: Ajustes.nombre }), 3200);
+    Permiso.pedir();
   },
 
   /* ---------- la lista de EducaT-e (solo con permiso) ---------- */

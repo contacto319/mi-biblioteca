@@ -714,21 +714,21 @@ body.leyendo #btnVoz, body.leyendo #btnLapiz, body.leyendo #btnSeparador { displ
 /* ---------------------------------------------------------
    REGISTRO (la primera vez que se abre la app)
    --------------------------------------------------------- */
-#registro {
+#registro, #permiso {
   position: fixed; inset: 0; z-index: 65; display: flex; overflow-y: auto; touch-action: pan-y;
   padding: max(20px, var(--sa-t, 0px)) 16px max(20px, var(--sa-b, 0px));
   background: linear-gradient(rgba(20,10,4,.35), rgba(20,10,4,.65)), #4a2a14 url(img/mueble.jpg) 0 0 / 340px auto repeat;
 }
-#registro.oculto { display: none; }
-#registroTarjeta {
+#registro.oculto, #permiso.oculto { display: none; }
+#registroTarjeta, #permisoTarjeta {
   margin: auto; width: min(400px, 100%); padding: 24px 22px 20px; border-radius: 18px; text-align: center; color: #33210f;
   background: #fbf5e7 url(img/papel.png); background-blend-mode: multiply; box-shadow: 0 14px 40px rgba(0,0,0,.6);
 }
 /* Al escribir, la tarjeta sube para que el teclado no tape el botón. */
 #registro.escribiendo #registroTarjeta { margin-top: 0; }
 .registro-dibujo { font-size: 54px; line-height: 1.1; }
-#registroTarjeta h2 { margin: 8px 0 6px; font-family: Georgia, serif; font-size: 24px; color: #2f5f2f; }
-#registroTarjeta p { margin: 0 0 16px; font-size: 15.5px; line-height: 1.4; }
+#registroTarjeta h2, #permisoTarjeta h2 { margin: 8px 0 6px; font-family: Georgia, serif; font-size: 24px; color: #2f5f2f; }
+#registroTarjeta p, #permisoTarjeta p { margin: 0 0 16px; font-size: 15.5px; line-height: 1.4; }
 #registroTarjeta small { display: block; margin-top: 14px; font-size: 12.5px; color: #6b543a; }
 .btn-registro {
   display: flex; align-items: center; gap: 12px; width: 100%; min-height: 54px; margin-top: 10px; padding: 10px 16px;
@@ -901,3 +901,9 @@ body.consultando #aviso { bottom: calc(86px + var(--sa-b, 0px)); }
 .dic-forma-buscar div { display: flex; gap: 8px; }
 .dic-forma-buscar input { flex: 1; min-width: 0; padding: 11px 12px; border-radius: 10px; border: 2px solid #c4a676; background: #fffdf8; font-size: 18px; color: #33210f; }
 body.noche #tarjetaDic { filter: sepia(.25) brightness(.93); }
+
+/* Esperando el permiso */
+#permiso { z-index: 64; }
+#permisoTarjeta .permiso-codigo { margin-bottom: 6px; color: #6b4a26; } .permiso-codigo b { font-size: 18px; letter-spacing: .04em; color: #2f5f2f; white-space: nowrap; }
+#permisoTarjeta #permisoRed { min-height: 20px; margin: 0 0 8px; font-size: 14px; font-weight: bold; color: #8a4b12; }
+#permisoTarjeta .btn-grande { width: 100%; font-size: 16px; }

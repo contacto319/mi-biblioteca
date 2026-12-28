@@ -483,6 +483,7 @@ function cambiarNombre(l) {
    --------------------------------------------------------- */
 let animando = false;
 async function abrirLibro(l, el) {
+  if (!Permiso.aprobado()) { Permiso.mostrar(); return; }
   if (Lector.l || animando) return;
   animando = true;
   Sonido.desbloquear();
@@ -2065,6 +2066,7 @@ const Actualizacion = {
       this.nueva = j;
       $('#avisoVersionTexto').textContent = T('¡Hay una versión nueva ({v})!', { v: j.version });
       $('#avisoVersion').classList.remove('oculto');
+      if (Permiso.abierto()) Permiso.mostrar();
       if (manual) this.ofrecer();
     } else {
       $('#avisoVersion').classList.add('oculto');
@@ -2314,6 +2316,7 @@ window.atras = function () {
   if (!$('#ayudaLector').classList.contains('oculto')) { cerrarAyuda(); return true; }
   if (Ajustes.abierto()) { Ajustes.cerrar(); return true; }
   if (Registro.abierto()) return Registro.atras();
+  if (Permiso.abierto()) return false;
   if (Lupa.abierta) { Lupa.cerrar(); return true; }
   if (Audiolibro.activo) { Audiolibro.cerrar(); return true; }
   if (Lector.l) { cerrarLibro(); return true; }
@@ -2372,6 +2375,7 @@ async function iniciar() {
   Audiolibro.iniciar();
   Diccionario.iniciar();
   Registro.iniciar();
+  Permiso.iniciar();
 
   // Mientras hay una ventana encima, el libro no debe recibir los movimientos del dedo.
   for (const tipo of ['touchmove', 'touchend', 'mousemove', 'mouseup']) {
