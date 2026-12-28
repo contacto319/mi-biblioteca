@@ -1,0 +1,209 @@
+{
+ "formato": 1,
+ "libros": [
+  {
+   "id": "come-back-cat",
+   "titulo": "Come Back, Cat!",
+   "autor": "Nicola Rijsdijk, Karen Lilje and Sam Scarborough",
+   "idioma": "en",
+   "nivel": 1,
+   "paginas": 14,
+   "peso": 905188,
+   "resumen": {
+    "es": "Un gato travieso que nunca se queda en su canasta.",
+    "en": "A naughty cat that never stays in its basket."
+   },
+   "coleccion": "Book Dash",
+   "licencia": "CC BY 4.0",
+   "pdf": "come-back-cat.pdf",
+   "portada": "come-back-cat.jpg"
+  },
+  {
+   "id": "a-house-for-mouse",
+   "titulo": "A House for Mouse",
+   "autor": "Michele Fry, Amy Uzzell and Jennifer Jacobs",
+   "idioma": "en",
+   "nivel": 1,
+   "paginas": 14,
+   "peso": 849476,
+   "resumen": {
+    "es": "Un ratón busca una casa donde dormir calientito.",
+    "en": "Mouse is looking for a warm place to sleep."
+   },
+   "coleccion": "Book Dash",
+   "licencia": "CC BY 4.0",
+   "pdf": "a-house-for-mouse.pdf",
+   "portada": "a-house-for-mouse.jpg"
+  },
+  {
+   "id": "whose-button-is-this",
+   "titulo": "Whose Button Is This?",
+   "autor": "Paul Kennedy, James Woolley and Louise Gale",
+   "idioma": "en",
+   "nivel": 1,
+   "paginas": 15,
+   "peso": 713152,
+   "resumen": {
+    "es": "Un robot de juguete busca al dueño de un botón azul.",
+    "en": "A toy robot looks for the owner of a blue button."
+   },
+   "coleccion": "Book Dash",
+   "licencia": "CC BY 4.0",
+   "pdf": "whose-button-is-this.pdf",
+   "portada": "whose-button-is-this.jpg"
+  },
+  {
+   "id": "sleepy-mr-sloth",
+   "titulo": "Sleepy Mr Sloth",
+   "autor": "Graham Paterson, Paul Kennedy and Nick Mulgrew",
+   "idioma": "en",
+   "nivel": 2,
+   "paginas": 14,
+   "peso": 2130730,
+   "resumen": {
+    "es": "Un perezoso con sueño busca la rama perfecta. Está en rima.",
+    "en": "A sleepy sloth looks for the perfect branch. In rhyme."
+   },
+   "coleccion": "Book Dash",
+   "licencia": "CC BY 4.0",
+   "pdf": "sleepy-mr-sloth.pdf",
+   "portada": "sleepy-mr-sloth.jpg"
+  },
+  {
+   "id": "little-ant-s-big-plan",
+   "titulo": "Little Ant's Big Plan",
+   "autor": "Candice Dingwall, Steven McKimmie and Telri Stoop",
+   "idioma": "en",
+   "nivel": 2,
+   "paginas": 14,
+   "peso": 1209337,
+   "resumen": {
+    "es": "Una hormiguita que ama leer salva el día. Está en rima.",
+    "en": "A little ant who loves to read saves the day. In rhyme."
+   },
+   "coleccion": "Book Dash",
+   "licencia": "CC BY 4.0",
+   "pdf": "little-ant-s-big-plan.pdf",
+   "portada": "little-ant-s-big-plan.jpg"
+  },
+  {
+   "id": "tortoise-finds-his-home",
+   "titulo": "Tortoise Finds His Home",
+   "autor": "Maya Fowler, Katrin Coetzer and Damian Gibbs",
+   "idioma": "en",
+   "nivel": 3,
+   "paginas": 14,
+   "peso": 746022,
+   "resumen": {
+    "es": "Una tortuga busca su casa con ayuda de sus amigos.",
+    "en": "Tortoise looks for his house with help from his friends."
+   },
+   "coleccion": "Book Dash",
+   "licencia": "CC BY 4.0",
+   "pdf": "tortoise-finds-his-home.pdf",
+   "portada": "tortoise-finds-his-home.jpg"
+  },
+  {
+   "id": "me-gusta-leer",
+   "titulo": "¡Me gusta leer!",
+   "autor": "Letta Machoga, Wiehan de Jager",
+   "idioma": "es",
+   "nivel": 1,
+   "paginas": 10,
+   "peso": 295578,
+   "resumen": {
+    "es": "Un niño busca a quién leerle su libro.",
+    "en": "A boy looks for someone to read his book to."
+   },
+   "coleccion": "African Storybook",
+   "licencia": "CC BY 4.0",
+   "pdf": "me-gusta-leer.pdf",
+   "portada": "me-gusta-leer.jpg"
+  },
+  {
+   "id": "contando-animales",
+   "titulo": "Contando animales",
+   "autor": "Zanele Buthelezi, Thembani Dladla y Clare Verbeek, Rob Owen",
+   "idioma": "es",
+   "nivel": 1,
+   "paginas": 10,
+   "peso": 317422,
+   "resumen": {
+    "es": "Para aprender a contar con los animales que van a beber agua.",
+    "en": "Learn to count with animals going for a drink."
+   },
+   "coleccion": "African Storybook",
+   "licencia": "CC BY 4.0",
+   "pdf": "contando-animales.pdf",
+   "portada": "contando-animales.jpg"
+  },
+  {
+   "id": "un-hombre-muy-alto",
+   "titulo": "Un hombre muy alto",
+   "autor": "Cornelius Gulere, Catherine Groenewald",
+   "idioma": "es",
+   "nivel": 1,
+   "paginas": 13,
+   "peso": 400831,
+   "resumen": {
+    "es": "Todo le queda pequeño a un señor altísimo.",
+    "en": "Everything is too small for a very tall man."
+   },
+   "coleccion": "African Storybook",
+   "licencia": "CC BY 4.0",
+   "pdf": "un-hombre-muy-alto.pdf",
+   "portada": "un-hombre-muy-alto.jpg"
+  },
+  {
+   "id": "tom-el-vendedor-de-platanos",
+   "titulo": "Tom, el vendedor de plátanos",
+   "autor": "Humphreys Odunga, Zablon Alex Nguku",
+   "idioma": "es",
+   "nivel": 1,
+   "paginas": 14,
+   "peso": 500214,
+   "resumen": {
+    "es": "Tom vende plátanos en el mercado, uno por uno.",
+    "en": "Tom sells bananas at the market, one by one."
+   },
+   "coleccion": "African Storybook",
+   "licencia": "CC BY 4.0",
+   "pdf": "tom-el-vendedor-de-platanos.pdf",
+   "portada": "tom-el-vendedor-de-platanos.jpg"
+  },
+  {
+   "id": "el-pollo-y-el-milpies",
+   "titulo": "El Pollo y el Milpiés",
+   "autor": "Winny Asara, Magriet Brink",
+   "idioma": "es",
+   "nivel": 2,
+   "paginas": 14,
+   "peso": 277737,
+   "resumen": {
+    "es": "Dos amigos juegan fútbol… y uno no sabe perder.",
+    "en": "Two friends play football… and one is a bad loser."
+   },
+   "coleccion": "African Storybook",
+   "licencia": "CC BY 4.0",
+   "pdf": "el-pollo-y-el-milpies.pdf",
+   "portada": "el-pollo-y-el-milpies.jpg"
+  },
+  {
+   "id": "anansi-y-la-sabiduria",
+   "titulo": "Anansi y la sabiduría",
+   "autor": "Cuento de Ghana, Wiehan de Jager",
+   "idioma": "es",
+   "nivel": 3,
+   "paginas": 8,
+   "peso": 205096,
+   "resumen": {
+    "es": "La araña Anansi quiere guardar toda la sabiduría para ella.",
+    "en": "Anansi the spider wants to keep all the wisdom."
+   },
+   "coleccion": "African Storybook",
+   "licencia": "CC BY 4.0",
+   "pdf": "anansi-y-la-sabiduria.pdf",
+   "portada": "anansi-y-la-sabiduria.jpg"
+  }
+ ]
+}
