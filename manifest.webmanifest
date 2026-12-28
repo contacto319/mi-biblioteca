@@ -1,0 +1,24 @@
+{
+  "name": "Mi Biblioteca",
+  "short_name": "Mi Biblioteca",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "lang": "es",
+  "display": "standalone",
+  "background_color": "#2a170b",
+  "theme_color": "#2a170b",
+  "description": "Tus libros PDF en una librera, para leerlos como un libro de verdad.",
+  "icons": [
+    {
+      "src": "iconos/icono-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "iconos/icono-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Mi biblioteca</title>
+<link rel="stylesheet" href="estilos.css">
+<link rel="stylesheet" href="web.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="iconos/icono-192.png">
+<link rel="apple-touch-icon" href="iconos/icono-180.png">
+<meta name="apple-mobile-web-app-title" content="Mi Biblioteca">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#2a170b">
+<meta name="description" content="Tus libros PDF en una librera, para leerlos pasando las hojas como un libro de verdad.">
+</head>
+<body>
+
+<!-- ============ BIBLIOTECA ============ -->
+<section id="biblioteca" class="pantalla">
+  <header class="letrero">
+    <div class="letrero-tabla">
+      <h1 id="nombreBiblioteca">Mi biblioteca</h1>
+      <p id="cuenta"></p>
+    </div>
+  </header>
+  <button id="avisoVersion" class="oculto"><span class="tablita"><b id="avisoVersionTexto" data-t>¡Hay una versión nueva!</b><small data-t>Toca aquí para actualizar</small></span></button>
+  <div id="estantes"></div>
+  <button id="btnAjustes" aria-label="Ajustes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" /><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" /><circle cx="12" cy="12" r="6.6" /></svg></button>
+</section>
+
+<!-- ============ LECTOR ============ -->
+<section id="lector" class="pantalla oculto">
+  <div class="mesa"></div>
+  <div class="luz"></div>
+  <div id="escena">
+    <div id="conjunto">
+      <div id="tapa"></div>
+      <div id="separador" role="button" aria-label="Separador"></div>
+      <div id="pilaIzq" class="pila"></div>
+      <div id="pilaDer" class="pila"></div>
+      <div id="pestanasAtras"></div>
+      <div id="huecoLibro"></div>
+      <div id="pestanasDelante"></div>
+      <div id="cinta"><div class="cinta-cola"></div></div>
+    </div>
+  </div>
+
+  <div id="barraSup" class="barra">
+    <button id="btnVolver" class="btn-icono" aria-label="Volver a la biblioteca">
+      <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg><span data-t>Biblioteca</span>
+    </button>
+    <div class="barra-titulo"><b id="tituloLector"></b><small id="paginaLector"></small></div>
+    <button id="btnMarcar" class="btn-icono" aria-label="Poner marcador">
+      <svg viewBox="0 0 24 24"><path d="M7 3h10v18l-5-4-5 4z" /></svg>
+    </button>
+    <button id="btnMarcadores" class="btn-icono" aria-label="Mis marcadores">
+      <svg viewBox="0 0 24 24"><path d="M4 6h3M4 12h3M4 18h3M10 6h10M10 12h10M10 18h10" /></svg>
+    </button>
+    <button id="btnPaginas" class="btn-icono" aria-label="Ver todas las páginas">
+      <svg viewBox="0 0 24 24"><path d="M4 4h6v7H4zM14 4h6v7h-6zM4 14h6v7H4zM14 14h6v7h-6z" /></svg>
+    </button>
+    <button id="btnLupa" class="btn-icono" aria-label="Ver de cerca">
+      <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6" /><path d="M15 15l5.5 5.5M8 10.5h5M10.5 8v5" /></svg>
+    </button>
+    <button id="btnCompleta" class="btn-icono" aria-label="Pantalla completa">
+      <svg viewBox="0 0 24 24"><path class="abrir" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" /><path class="cerrar" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5" /></svg>
+    </button>
+    <button id="btnSonido" class="btn-icono" aria-label="Sonido">
+      <svg viewBox="0 0 24 24"><path class="parlante" d="M4 9h4l5-4v14l-5-4H4z" /><path class="ondas" d="M16 9c1.5 1.5 1.5 4.5 0 6M18.5 6.5c3 3 3 8 0 11" /><path class="mudo" d="M16 9l5 6M21 9l-5 6" /></svg>
+    </button>
+  </div>
+
+  <!-- Zoom: la hoja ampliada. Los botones del lector quedan encima y trabajan sobre ella -->
+  <div id="lupa" class="oculto"><div id="lupaLienzo"><div id="lupaHoja">
+    <img id="lupaImg" alt="" draggable="false"><svg id="lupaTrazos" class="trazos"></svg><div class="lectura"></div>
+    <button id="lupaSep" class="lupa-tocable oculto" aria-label="Separador"></button>
+    <button id="lupaMarca" class="lupa-tocable oculto" aria-label="Marcador"></button>
+  </div></div></div>
+  <div class="lupa-barra">
+    <button id="lupaAnt" class="btn-redondo" aria-label="Página anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg></button>
+    <span id="lupaPag"></span>
+    <button id="lupaSig" class="btn-redondo" aria-label="Página siguiente"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></svg></button>
+  </div>
+  <button id="lupaCerrar" class="btn-redondo cerrar" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+
+  <!-- Para marcar con el dedo: tapa el libro solo mientras se usa el lápiz -->
+  <div id="capaMarcar"></div>
+  <div id="puntaHerramienta"></div>
+
+  <div id="barraInf" class="barra">
+    <div id="ojearTexto" data-t>Desliza para ojear el libro</div>
+    <div id="ojear">
+      <div id="ojearCanto"></div>
+      <div id="ojearMarcas"></div>
+      <div id="ojearDedo"></div>
+    </div>
+    <div id="ojearVista" class="oculto"><img alt=""><span></span></div>
+  </div>
+
+  <button id="btnLapiz" aria-label="Marcar frases con lápiz o resaltador"></button>
+  <button id="btnSeparador" aria-label="Poner el separador en esta página"></button>
+  <button id="btnVoz" aria-label="Escuchar el libro (audiolibro)"><svg viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3" /><path class="relleno" d="M3.5 14.5h3.5v6.5H5a1.5 1.5 0 0 1-1.5-1.5zM20.5 14.5H17v6.5h2a1.5 1.5 0 0 0 1.5-1.5z" /></svg></button>
+
+  <div id="barraVoz" class="oculto" role="toolbar" aria-label="Audiolibro">
+    <div class="voz-botones">
+      <button id="vozAnterior" aria-label="Frase anterior"><svg viewBox="0 0 24 24"><path d="M6 5v14" /><path class="relleno" d="M19 5.5v13L9 12z" /></svg></button>
+      <button id="vozPlay" aria-label="Pausa"><svg class="ico-pausa" viewBox="0 0 24 24"><path class="relleno" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /></svg><svg class="ico-play" viewBox="0 0 24 24"><path class="relleno" d="M8 4.5v15L20 12z" /></svg></button>
+      <button id="vozSiguiente" aria-label="Frase siguiente"><svg viewBox="0 0 24 24"><path d="M18 5v14" /><path class="relleno" d="M5 5.5v13L15 12z" /></svg></button>
+      <button id="vozRapidez" aria-label="Velocidad de la voz">🙂</button>
+      <button id="vozCerrar" aria-label="Cerrar el audiolibro"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+    </div>
+    <div id="vozEstado"></div>
+  </div>
+
+  <div id="barraMarcar">
+    <div class="bandeja">
+      <button class="herr" data-h="resaltador" aria-label="Resaltador"></button>
+      <button class="herr" data-h="lapiz" aria-label="Lápiz"></button>
+      <button class="herr" data-h="borrador" aria-label="Borrador"></button>
+      <button id="btnDeshacer" class="btn-redondo" aria-label="Deshacer"><svg viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 0 12h-2" transform="translate(0 -3)" /></svg></button>
+      <button id="btnListoMarcar" class="btn-listo" data-t>Listo</button>
+    </div>
+    <div class="fila-colores">
+      <button id="marcarAnt" class="btn-redondo" aria-label="Página anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg></button>
+      <div id="coloresMarcar"></div>
+      <span id="marcarPag"></span>
+      <button id="marcarSig" class="btn-redondo" aria-label="Página siguiente"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></svg></button>
+    </div>
+  </div>
+
+  <div id="ayudaLector" class="oculto">
+    <div class="ayuda-tarjeta">
+      <h2 data-t>¿Cómo se usa?</h2>
+      <p><span class="ayuda-ico">👆</span><span data-t>Arrastra la <b>esquina</b> de la hoja para pasarla, o toca el borde.</span></p>
+      <p><span class="ayuda-ico">🔍</span><span data-t>Toca <b>dos veces</b> o abre los dedos para ver de cerca.</span></p>
+      <p><span class="ayuda-ico">🔖</span><span data-t>Pon <b>marcadores</b> en las partes importantes. Aparecen como pestañas de colores en el borde del libro.</span></p>
+      <p><span class="ayuda-ico">✏️</span><span data-t>Con el <b>lápiz</b> puedes resaltar las frases más importantes, como en un libro de verdad.</span></p>
+      <p><span class="ayuda-ico">📑</span><span data-t>Pon el <b>separador</b> en la página donde vas y el libro se abrirá ahí la próxima vez.</span></p>
+      <p><span class="ayuda-ico">🎧</span><span data-t>Toca los <b>audífonos</b> y el libro se lee en voz alta, pasando las hojas solo.</span></p>
+      <p><span class="ayuda-ico">📖</span><span data-t>Toca el centro para ver los botones y desliza la barra de abajo para <b>ojear</b>.</span></p>
+      <button class="btn-grande" data-t>¡Entendido!</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TODAS LAS PÁGINAS ============ -->
+<section id="cuadricula" class="hoja-panel oculto">
+  <header class="panel-cabecera">
+    <h2 data-t>Todas las páginas</h2>
+    <button class="btn-redondo cerrar" data-cerrar aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+  </header>
+  <div id="cuadriculaLista"></div>
+</section>
+
+<!-- ============ MARCADORES ============ -->
+<section id="panelMarcadores" class="hoja-panel lateral oculto">
+  <header class="panel-cabecera">
+    <h2 data-t>Mis marcadores</h2>
+    <button class="btn-redondo cerrar" data-cerrar aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+  </header>
+  <button id="btnMarcarAqui" class="btn-grande" data-t>🔖 Marcar la página que estoy viendo</button>
+  <div id="listaMarcadores"></div>
+</section>
+
+<!-- ============ AJUSTES ============ -->
+<section id="panelAjustes" class="hoja-panel lateral oculto">
+  <header class="panel-cabecera">
+    <h2 data-t>⚙️ Ajustes</h2>
+    <button class="btn-redondo cerrar" data-cerrar-ajustes aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+  </header>
+  <div id="listaAjustes"></div>
+</section>
+
+<!-- ============ DIÁLOGO ============ -->
+<!-- ============ REGISTRO (la primera vez) ============ -->
+<section id="registro" class="oculto"><div id="registroTarjeta"></div></section>
+
+<div id="velo" class="oculto"></div>
+<div id="dialogo" class="oculto"></div>
+<div id="aviso"></div>
+<!-- Tintas del resaltador y del lápiz (las arma app.js) -->
+<div id="defsTintas" aria-hidden="true"></div>
+<div id="importando" class="oculto"><div class="importando-tarjeta"><div class="libro-girando"></div><p id="importandoTexto" data-t>Guardando el libro…</p><div class="barra-progreso"><i id="importandoBarra"></i></div></div></div>
+
+<script src="page-flip.browser.js"></script>
+<script src="web.js"></script>
+<script src="idiomas.js"></script>
+<script src="app.js"></script>
+<script src="audiolibro.js"></script>
+<script src="registro.js"></script>
+</body>
+</html>
