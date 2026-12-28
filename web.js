@@ -10,7 +10,7 @@
    --------------------------------------------------------- */
 (() => {
 'use strict';
-const CODIGO = 14, VERSION = '1.11';
+const CODIGO = 15, VERSION = '1.12';
 const UA = navigator.userAgent;
 const ES_APPLE = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1); // el iPad dice ser una Mac
 const INSTALADA = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
@@ -669,12 +669,41 @@ function pantallaEncendida(si) {
 const sonda = document.createElement('div');
 sonda.id = 'sondaBordes';
 document.body.appendChild(sonda);
-function recorte() {
-  const c = getComputedStyle(sonda), n = k => parseFloat(c[k]) || 0;
-  return JSON.stringify({ l: n('paddingLeft'), t: n('paddingTop'), r: n('paddingRight'), b: n('paddingBottom') });
+/* La app puesta en la pantalla de inicio ocupa también la franja de la hora y la batería, y ahí el iPhone se queda con los toques.
+   A veces avisa tarde (o no avisa) cuánto mide esa franja: mientras tanto se deja un espacio que alcanza en todos los modelos. */
+function franjaSegura() {
+  if (navigator.standalone !== true) return 0; // en Safari la página empieza debajo de la franja
+  const iphone = /iPhone|iPod/.test(UA);
+  if (iphone && window.innerWidth > window.innerHeight) return 0; // acostado, el iPhone la esconde
+  if (!iphone) return 32;
+  const alto = Math.max(screen.width, screen.height);
+  return alto < 812 ? 20 : alto <= 812 ? 50 : [844, 896, 926].includes(alto) ? 48 : 62; // botón redondo · 11 Pro y mini · 11 a 14 · los de isla
 }
+function bordes() {
+  const c = getComputedStyle(sonda), n = k => parseFloat(c[k]) || 0;
+  return { l: n('paddingLeft'), t: n('paddingTop') || franjaSegura(), r: n('paddingRight'), b: n('paddingBottom') };
+}
+function recorte() { return JSON.stringify(bordes()); }
 // Este archivo se carga antes que app.js: aquí se leen los bordes nuevos y después app.js acomoda el libro.
 window.addEventListener('resize', () => { if (typeof Pantalla !== 'undefined') Pantalla.leerRecorte(); });
+/* Si los bordes cambian sin que cambie la pantalla (el aviso tardío del iPhone), se vuelve a acomodar todo. */
+function revisarBordes() {
+  if (typeof Pantalla === 'undefined') return;
+  const b = bordes(), s = Pantalla.recorte;
+  if (['l', 't', 'r', 'b'].some(k => Math.abs(b[k] - s[k]) > 0.5)) window.dispatchEvent(new Event('resize'));
+}
+/* Al cerrar el teclado, el iPhone puede dejar la página corrida hacia arriba, con el menú fuera de la vista. */
+function enderezar() {
+  const e = document.activeElement;
+  if (e && /^(INPUT|TEXTAREA)$/.test(e.tagName)) return;
+  if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
+  if (document.body.scrollTop) document.body.scrollTop = 0;
+}
+if (window.ResizeObserver) try { new ResizeObserver(revisarBordes).observe(sonda, { box: 'border-box' }); } catch (e) { /* queda la revisión por tiempo */ }
+const alVolverAVer = () => { for (const ms of [0, 300, 1000, 2500]) setTimeout(() => { revisarBordes(); enderezar(); }, ms); };
+for (const ev of ['load', 'pageshow', 'orientationchange']) window.addEventListener(ev, alVolverAVer);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) alVolverAVer(); });
+document.addEventListener('focusout', () => { setTimeout(enderezar, 60); setTimeout(enderezar, 400); });
 
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) { encender(); return; }

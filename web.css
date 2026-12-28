@@ -12,6 +12,14 @@ body::after {
   background: linear-gradient(rgba(20, 10, 4, .6), rgba(20, 10, 4, .35) 60%, rgba(20, 10, 4, 0));
 }
 html.web body { -webkit-touch-callout: none; -webkit-text-size-adjust: 100%; }
+/* Otro botón para regresar, abajo: el iPhone no tiene botón «atrás» y arriba puede estorbar la franja de la hora. */
+html.web #btnVolver2 {
+  position: absolute; left: calc(10px + var(--sa-l, 0px)); top: 5px; height: 36px; padding: 0 13px 0 7px; display: flex; align-items: center; gap: 3px;
+  border-radius: 18px; font-size: 14.5px; font-weight: bold; color: #3a2210; background: linear-gradient(#fff6dd, #e2c48c); box-shadow: 0 2px 0 #8a6532;
+}
+html.web #btnVolver2:active { transform: translateY(2px); box-shadow: none; }
+html.web #btnVolver2 svg { width: 19px; height: 19px; stroke-width: 2.8; }
+html.web #ojearTexto { height: 36px; margin-bottom: 4px; padding-left: 104px; display: flex; align-items: center; justify-content: center; line-height: 1.15; }
 html.web img { -webkit-user-drag: none; }
 
 /* Elegir la voz del audiolibro */

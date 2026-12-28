@@ -2380,7 +2380,7 @@ async function iniciar() {
   document.addEventListener('contextmenu', e => { if (!e.target.closest('input')) e.preventDefault(); });
   document.addEventListener('pointerdown', () => Sonido.desbloquear());
 
-  $('#btnVolver').onclick = () => cerrarLibro();
+  $('#btnVolver').onclick = $('#btnVolver2').onclick = () => cerrarLibro();
   $('#btnMarcar').onclick = () => { Lector.mostrarBarras(true); Marcadores.dialogo(); };
   $('#btnMarcadores').onclick = () => PanelMarcadores.abrir();
   $('#btnMarcarAqui').onclick = () => { PanelMarcadores.cerrar(); Marcadores.dialogo(); };
