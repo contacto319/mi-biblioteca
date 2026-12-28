@@ -1119,6 +1119,7 @@ const Lupa = {
     if (!L.l) return;
     k = this.cercana(k);
     if (k == null) return;
+    if (op.escala) op.punto = this.puntoDe(k, op.x, op.y);
     this.abierta = true;
     this.punteros.clear();
     this.gesto = null;
@@ -1127,6 +1128,12 @@ const Lupa = {
     $('#btnLupa').classList.add('activo');
     this.ir(k, op);
     if (!Marcar.activo) L.mostrarBarras(true); // así se ve que los botones siguen ahí
+  },
+  /* Qué parte de la hoja (de 0 a 1) está debajo del dedo en el libro, para que al ampliar siga ahí. */
+  puntoDe(k, x, y) {
+    const h = Lector.hojas[k] && Lector.hojas[k].getBoundingClientRect();
+    if (!h || !h.width || !h.height) return { x: 0.5, y: 0.5 };
+    return { x: limitar((x - h.left) / h.width, 0, 1), y: limitar((y - h.top) / h.height, 0, 1) };
   },
   /* La hoja con dibujo más próxima (las guardas y la contraportada no se amplían). */
   cercana(k) {
@@ -1145,8 +1152,13 @@ const Lupa = {
   cargar(op = {}) {
     const L = Lector, pdf = L.pdfDe(this.k), img = $('#lupaImg'), hoja = $('#lupaHoja');
     const W = window.innerWidth, H = window.innerHeight, r = L.l.alto / L.l.ancho;
-    const ancho = Math.min(W, H / r);
-    this.base = { w: ancho, h: ancho * r };
+    const ancho = W, antes = this.base, v = this.vista;
+    // Al girar el teléfono, el texto queda del mismo tamaño y se sigue viendo la misma parte.
+    const giro = op.quieto && antes && v && {
+      w: antes.w * this.esc, x: (v.W / 2 - this.tx) / (antes.w * this.esc), y: (v.H / 2 - this.ty) / (antes.h * this.esc),
+    };
+    this.base = { w: ancho, h: ancho * r }; // tamaño 1: de lado a lado de la pantalla
+    this.vista = { W, H };
     hoja.style.width = ancho + 'px';
     hoja.style.height = (ancho * r) + 'px';
     const sv = $('#lupaTrazos');
@@ -1162,11 +1174,20 @@ const Lupa = {
     lectura.innerHTML = '';
     lectura.dataset.frase = '';
     if (op.mantener) { this.tx = 0; this.ty = H; } // hoja nueva: mismo tamaño, desde arriba a la izquierda
-    else if (!op.quieto) {
-      this.esc = 1;
-      this.tx = (W - ancho) / 2;
-      this.ty = (H - ancho * r) / 2;
-      if (op.escala) this.zoomEn(op.x, op.y, op.escala);
+    else if (giro) {
+      this.esc = limitar(giro.w / W, 1, this.maxima());
+      this.minima = 1;
+      this.tx = W / 2 - giro.x * W * this.esc;
+      this.ty = H / 2 - giro.y * this.base.h * this.esc;
+    } else {
+      this.esc = this.minima = 1;
+      this.tx = 0;
+      this.ty = H; // desde arriba
+      if (op.escala) {
+        this.esc = limitar(op.escala * Math.min(W, H / r) / W, 1, this.maxima());
+        this.tx = op.x - op.punto.x * W * this.esc;
+        this.ty = op.y - op.punto.y * this.base.h * this.esc;
+      }
     }
     this.aplicar();
     this.adornar();
@@ -1192,21 +1213,25 @@ const Lupa = {
     this.tx = x - px * nueva;
     this.ty = y - py * nueva;
   },
-  /* La parte de la pantalla que tapan la bandeja del lápiz o el reproductor: la hoja se puede subir hasta dejarla libre. */
+  /* La parte de la pantalla que tapan la bandeja del lápiz o el reproductor: abajo (la hoja se puede subir)
+     o, con el teléfono acostado, a la derecha («lado»: la hoja llena el ancho que queda libre). */
   bordes() {
     const s = Pantalla.recorte, deLado = matchMedia('(orientation: landscape) and (max-height: 560px)').matches;
     const caja = Marcar.activo ? $('#barraMarcar') : Audiolibro.activo ? $('#barraVoz') : null;
-    return {
-      l: s.l, t: s.t, r: caja && deLado ? caja.offsetWidth : s.r,
-      b: caja && !deLado ? caja.offsetHeight + 10 : s.b,
-    };
+    const lado = caja && deLado ? Math.max(0, window.innerWidth - caja.offsetLeft) : 0;
+    return { l: s.l, t: s.t, r: lado || s.r, b: caja && !deLado ? caja.offsetHeight + 10 : s.b, lado };
   },
+  maxima() { return Math.max(2.5, 6 * Math.min(window.innerWidth, window.innerHeight) / window.innerWidth); },
   aplicar(animar) {
     if (!this.abierta || !this.base) return;
     const m = this.bordes(), W = window.innerWidth, H = window.innerHeight;
+    // Si estaba justo de lado a lado, sigue de lado a lado cuando sale o se va la bandeja.
+    const minima = (W - m.lado) / this.base.w;
+    if (this.esc < minima || this.esc === this.minima) this.zoomEn(0, H / 2, minima);
+    this.minima = minima;
     const w = this.base.w * this.esc, h = this.base.h * this.esc;
     const eje = (v, tam, ini, fin) => (tam <= fin - ini ? ini + (fin - ini - tam) / 2 : limitar(v, fin - tam, ini));
-    this.tx = w <= W ? (W - w) / 2 : eje(this.tx, w, m.l, W - m.r);
+    this.tx = this.esc === minima ? 0 : eje(this.tx, w, 0, W - m.lado);
     this.ty = eje(this.ty, h, m.t, H - m.b);
     const el = $('#lupaHoja');
     el.style.transition = animar ? 'transform .3s ease' : 'none';
@@ -1219,7 +1244,7 @@ const Lupa = {
     const w = this.base.w * this.esc, h = this.base.h * this.esc;
     const x0 = this.tx + c.l * w, x1 = x0 + c.w * w, y0 = this.ty + c.t * h, y1 = y0 + c.h * h;
     let mover = false;
-    if (w > W && (x0 < m.l + 8 || (x1 > W - m.r - 8 && x0 > W * 0.15))) { this.tx += W * 0.12 - x0; mover = true; }
+    if (this.esc > this.minima && (x0 < m.l + 8 || (x1 > W - m.r - 8 && x0 > W * 0.15))) { this.tx += W * 0.12 - x0; mover = true; }
     if (y0 < m.t + 50 || y1 > H - m.b - 30) { this.ty += H * 0.3 - y0; mover = true; }
     if (mover) this.aplicar(true);
   },
@@ -1259,7 +1284,7 @@ const Lupa = {
     if (g.tipo === 'pinza' && pts.length >= 2) {
       const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
       const cx = (pts[0].x + pts[1].x) / 2, cy = (pts[0].y + pts[1].y) / 2;
-      const nueva = limitar(g.esc * d / g.d, 1, 6);
+      const nueva = limitar(g.esc * d / g.d, this.minima, this.maxima());
       this.esc = nueva;
       this.tx = cx - (g.cx - g.tx) / g.esc * nueva;
       this.ty = cy - (g.cy - g.ty) / g.esc * nueva;
@@ -1284,13 +1309,13 @@ const Lupa = {
       if (ahora - this.ultimoToque < 320) {
         this.ultimoToque = 0;
         this.tocada = ahora;
-        if (this.esc > 1.3) this.esc = 1; else this.zoomEn(p.x, p.y, 2.5);
+        this.zoomEn(p.x, p.y, this.esc > this.minima * 1.15 ? this.minima : window.innerWidth > window.innerHeight ? 1.6 : 2.5);
         this.aplicar(true);
       } else {
         this.ultimoToque = ahora;
         this.timerToque = setTimeout(() => { if (this.abierta && !Marcar.activo) Lector.mostrarBarras(!Lector.barrasVisibles); }, 320);
       }
-    } else if (this.esc <= 1.05 && Math.abs(dx) > 60 && Math.abs(dy) < 70) this.mover(dx < 0 ? 1 : -1);
+    } else if (this.esc <= this.minima * 1.05 && Math.abs(dx) > 60 && Math.abs(dy) < 70) this.mover(dx < 0 ? 1 : -1);
   },
   empezarGesto() {
     const pts = [...this.punteros.values()];

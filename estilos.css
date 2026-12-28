@@ -349,7 +349,8 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
 }
 /* Los controles del zoom se apartan cuando salen los demás botones */
 #lector:not(.con-zoom) :is(.lupa-barra, #lupaCerrar), #lector.marcando .lupa-barra { display: none; }
-.lupa-barra, #lupaCerrar { z-index: 33; transition: bottom .3s ease, top .3s ease; }
+.lupa-barra, #lupaCerrar { z-index: 33; transition: bottom .3s ease, top .3s ease, opacity .3s ease; }
+#lector.sin-barras .lupa-barra { opacity: 0; pointer-events: none; }
 body.leyendo .lupa-barra { bottom: calc(118px + var(--sa-b, 0px)); }
 #lector:not(.sin-barras):not(.marcando) .lupa-barra { bottom: calc(172px + var(--sa-b, 0px)); }
 body.leyendo #lector:not(.sin-barras):not(.marcando) .lupa-barra { bottom: calc(118px + var(--sa-b, 0px)); }
