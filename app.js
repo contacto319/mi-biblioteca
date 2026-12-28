@@ -45,7 +45,7 @@ const Puente = {
     return lista;
   },
   guardarEstado(l) {
-    const t = JSON.stringify(l.estado);
+    const t = JSON.stringify(l.crudo);
     if (NATIVO) Android.guardarEstado(l.id, t);
     else localStorage.setItem('estado-' + l.id, t);
   },
@@ -96,20 +96,21 @@ const Puente = {
 };
 
 function normalizar(l) {
-  l.estado = Object.assign({ ultimaPagina: 1, marcadores: [], nuevo: true, tituloPropio: '' }, l.estado || {});
-  if (!Array.isArray(l.estado.marcadores)) l.estado.marcadores = [];
+  l.crudo = l.estado || {}; // todo lo que se guarda del libro: lo del perfil principal, y en «perfiles» lo de los demás
+  l.estado = Perfiles.parte(l.crudo); // la página, los marcadores y las marcas de quien está leyendo
   l.version = l.actualizado || l.agregado || 1;
   if (!l.ancho || !l.alto) { l.ancho = 595; l.alto = 842; }
   return l;
 }
-const tituloDe = l => l.estado.tituloPropio || l.titulo || 'Libro';
+const tituloDe = l => l.crudo.tituloPropio || l.titulo || 'Libro';
 
 /* ---------------------------------------------------------
    Sonidos (hojas, ráfaga al ojear, cerrar el libro…)
    --------------------------------------------------------- */
 const Sonido = {
   ctx: null, buf: {}, activo: localStorage.getItem('sonido') !== 'no', ultimoTic: 0,
-  volumen: parseFloat(localStorage.getItem('volumen') || '0.8'),
+  volumen: parseFloat(localStorage.getItem('volumen') || '0.8'),      // el de los efectos
+  lector: parseFloat(localStorage.getItem('volumenLector') || '1'), // el de la voz que lee
   async cargar() {
     try {
       this.ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -186,7 +187,6 @@ const Sonido = {
     this.activo = !this.activo;
     localStorage.setItem('sonido', this.activo ? 'si' : 'no');
     $('#btnSonido').classList.toggle('apagado', !this.activo);
-    avisar(T(this.activo ? '🔊 Sonido de las hojas encendido' : '🔇 Sonido apagado'));
   },
 };
 
@@ -311,7 +311,7 @@ function colorDe(img) {
    --------------------------------------------------------- */
 let LIBROS = [];
 const Biblioteca = {
-  anchoPintado: 0,
+  anchoPintado: 0, libreras: [], visibles: [], cual: 0, tipo: 'todos', quieta: 'todos',
   async cargar(resaltarId) {
     try {
       LIBROS = (await Puente.libros()).map(normalizar);
@@ -321,46 +321,107 @@ const Biblioteca = {
     LIBROS.sort((a, b) => (b.agregado || 0) - (a.agregado || 0));
     this.pintar(resaltarId);
   },
+  /* Las libreras: todos los libros y, al lado, una por cada tipo que se use. */
+  armar() {
+    const libros = this.visibles = LIBROS.filter(l => Perfiles.puedeVer(l)), tipos = Tipos.usados(libros);
+    const r = [{ id: 'todos', nombre: '📚 ' + T(Perfiles.esAdulto() ? 'Todos mis libros' : 'Mis libros'), libros }];
+    for (const t of tipos) r.push({ id: t, nombre: Tipos.dibujo(t) + ' ' + Tipos.nombre(t), libros: libros.filter(l => l.crudo.tipo === t) });
+    const sin = libros.filter(l => !l.crudo.tipo);
+    if (!Perfiles.esAdulto() && tipos.length === 1 && !sin.length) return r.slice(0, 1); // saldría dos veces lo mismo
+    if (tipos.length && sin.length && Perfiles.esAdulto()) r.push({ id: 'sin', nombre: '❔ ' + T('Sin clasificar'), libros: sin });
+    return r;
+  },
   pintar(resaltarId) {
-    const cont = $('#estantes');
-    const viejos = new Map(LIBROS.map(l => [l.id, l.color]));
+    const cont = $('#estantes'), bib = $('#biblioteca');
+    const arriba = bib.scrollTop, adulto = Perfiles.esAdulto();
+    this.libreras = this.armar();
+    if (resaltarId) this.tipo = 'todos';
+    this.cual = Math.max(0, this.libreras.findIndex(x => x.id === this.tipo));
+    this.tipo = this.libreras[this.cual].id;
     cont.innerHTML = '';
-    const W = window.innerWidth, H = window.innerHeight;
-    this.anchoPintado = W;
-    const ancho = Math.round(limitar(W * 0.32, 100, 170));
+    const W = bib.clientWidth || window.innerWidth, H = window.innerHeight;
+    this.anchoPintado = window.innerWidth;
+    // Cuatro libros por estante en el teléfono; más si la pantalla es ancha.
+    const sep = Math.round(limitar(W * 0.026, 9, 26));
+    const ancho = Math.floor(limitar((W - 44 - 3 * sep) / 4, 56, Math.min(150, Math.max(100, H * 0.32))));
     const altoMax = Math.round(ancho * 1.42);
-    const sep = Math.round(limitar(W * 0.09, 28, 56));
-    const porFila = Math.max(2, Math.floor((W - 44 + sep) / (ancho + sep)));
-    const items = LIBROS.map(l => ({ l })).concat([{ agregar: true }, { galeria: true }]);
-    const filasMin = Math.max(2, Math.ceil((H - 110) / (altoMax + 62)));
-    const filas = Math.max(Math.ceil(items.length / porFila), filasMin);
+    const porFila = Math.max(4, Math.floor((W - 44 + sep) / (ancho + sep)));
+    const extras = adulto ? [{ agregar: true }, { galeria: true }] : [];
+    const filasMin = Math.max(2, Math.ceil((H - 150) / (altoMax + 62)));
+    const filas = Math.max(filasMin, ...this.libreras.map(x => Math.ceil((x.libros.length + extras.length) / porFila)));
     cont.style.setProperty('--alto-fila', (altoMax + 4) + 'px');
     cont.style.setProperty('--separacion', sep + 'px');
-    for (let f = 0; f < filas; f++) {
-      const estante = crear('div', 'estante');
-      const fila = crear('div', 'fila');
-      for (const it of items.slice(f * porFila, (f + 1) * porFila)) {
-        if (it.agregar) fila.appendChild(this.tarjetaAgregar(ancho, Math.round(ancho * 1.414)));
-        else if (it.galeria) fila.appendChild(this.tarjetaGaleria(ancho, Math.round(ancho * 1.414)));
-        else {
-          if (!it.l.color && viejos.get(it.l.id)) it.l.color = viejos.get(it.l.id);
-          fila.appendChild(this.tarjetaLibro(it.l, ancho, it.l.id === resaltarId));
+    cont.classList.toggle('chicos', ancho < 104);
+    for (const x of this.libreras) {
+      const mueble = crear('div', 'mueble');
+      mueble.dataset.tipo = x.id;
+      const items = x.libros.map(l => ({ l })).concat(extras);
+      for (let f = 0; f < filas; f++) {
+        const estante = crear('div', 'estante');
+        const fila = crear('div', 'fila' + (items.length > f * porFila ? ' con-libros' : ''));
+        for (const it of items.slice(f * porFila, (f + 1) * porFila)) {
+          if (it.agregar) fila.appendChild(this.tarjetaAgregar(ancho, Math.round(ancho * 1.414)));
+          else if (it.galeria) fila.appendChild(this.tarjetaGaleria(ancho, Math.round(ancho * 1.414)));
+          else fila.appendChild(this.tarjetaLibro(it.l, ancho, it.l.id === resaltarId));
         }
+        estante.appendChild(fila);
+        estante.appendChild(crear('div', 'tabla'));
+        mueble.appendChild(estante);
       }
-      estante.appendChild(fila);
-      estante.appendChild(crear('div', 'tabla'));
-      cont.appendChild(estante);
+      cont.appendChild(mueble);
     }
-    if (!LIBROS.length) {
-      const av = crear('div', 'aviso-vacio', WEB ? T('📚 <b>Tu biblioteca todavía está vacía.</b><br>Toca el espacio con el <b>+</b> y elige un libro en PDF. ' +
+    const nl = this.visibles.length;
+    if (!nl) {
+      const av = crear('div', 'aviso-vacio', !adulto ? T('📚 <b>Todavía no hay libros para ti.</b><br>Pídele a una persona adulta que elija cuáles puedes leer.') : WEB ? T('📚 <b>Tu biblioteca todavía está vacía.</b><br>Toca el espacio con el <b>+</b> y elige un libro en PDF. ' +
         'Si te lo enviaron por WhatsApp, primero ábrelo, toca compartir y elige <b>«Guardar en Archivos»</b>. O empieza con los <b>cuentos gratis</b> 🎁.') : T('📚 <b>Tu biblioteca todavía está vacía.</b><br>Cuando te envíen un libro por WhatsApp, tócalo y elige ' +
         '<b>«Guardar en Mi Biblioteca»</b>. También puedes tocar el espacio con el <b>+</b> para buscarlo en el teléfono, o empezar con los <b>cuentos gratis</b> 🎁.'));
-      cont.insertBefore(av, cont.children[1] || null);
+      cont.firstChild.insertBefore(av, cont.firstChild.children[adulto ? 1 : 0] || null);
     }
-    const marcas = LIBROS.reduce((s, l) => s + l.estado.marcadores.length, 0);
-    const nl = LIBROS.length;
+    const marcas = this.visibles.reduce((s, l) => s + l.estado.marcadores.length, 0);
     $('#cuenta').textContent = nl === 0 ? T('Aquí aparecerán tus libros') :
       T(nl === 1 ? '1 libro' : '{n} libros', { n: nl }) + (marcas ? ' · ' + T(marcas === 1 ? '1 marcador' : '{n} marcadores', { n: marcas }) : '');
+    this.pintarNav();
+    cont.scrollLeft = this.cual * cont.clientWidth;
+    bib.scrollTop = arriba;
+  },
+
+  /* ---------- pasar de una librera a otra ---------- */
+  iniciar() {
+    const cont = $('#estantes');
+    let quieto;
+    cont.addEventListener('scroll', () => {
+      const n = limitar(Math.round(cont.scrollLeft / (cont.clientWidth || 1)), 0, this.libreras.length - 1);
+      if (n !== this.cual) { this.cual = n; this.tipo = this.libreras[n].id; this.pintarNav(); }
+      clearTimeout(quieto);
+      quieto = setTimeout(() => {
+        if (this.quieta === this.tipo) return;
+        this.quieta = this.tipo;
+        $('#biblioteca').scrollTo({ top: 0, behavior: 'smooth' }); // la otra librera se empieza a ver desde arriba
+      }, 140);
+    }, { passive: true });
+    $('#navLibreras').onclick = e => {
+      const b = e.target.closest('[data-paso]');
+      if (b) this.ir(this.cual + +b.dataset.paso);
+    };
+  },
+  ir(n) {
+    if (n < 0 || n >= this.libreras.length) return;
+    const cont = $('#estantes');
+    cont.scrollTo({ left: n * cont.clientWidth, behavior: 'smooth' });
+    Sonido.tocar('tic', 0.5);
+  },
+  pintarNav() {
+    const nav = $('#navLibreras'), n = this.libreras.length;
+    nav.classList.toggle('oculto', n < 2);
+    if (n < 2) return;
+    nav.innerHTML = `<button data-paso="-1" aria-label="${T('Librera anterior')}"${this.cual ? '' : ' disabled'}><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg></button>
+      <div aria-live="polite"><b>${esc(this.libreras[this.cual].nombre)}</b><span>${this.libreras.map((x, i) => `<i${i === this.cual ? ' class="si"' : ''}></i>`).join('')}</span></div>
+      <button data-paso="1" aria-label="${T('Librera siguiente')}"${this.cual < n - 1 ? '' : ' disabled'}><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></svg></button>`;
+  },
+  /* El dibujo de un libro en la librera que se está viendo (el mismo libro también está en «Todos»). */
+  elemento(id) {
+    const s = `.libro-estante[data-id="${CSS.escape(id)}"]`, m = $$('#estantes .mueble')[this.cual];
+    return (m && $(s, m)) || $(s);
   },
   tarjetaLibro(l, ancho, resaltar) {
     const alto = Math.round(ancho * l.alto / l.ancho);
@@ -371,11 +432,11 @@ const Biblioteca = {
     el.style.setProperty('--h', alto + 'px');
     el.style.setProperty('--g', grosor + 'px');
     if (l.color) el.style.setProperty('--color', l.color.oscuro);
-    const p = l.estado.separador || l.estado.ultimaPagina || 1, P = l.paginas;
+    const p = l.estado.separador || l.estado.ultimaPagina || 1, P = l.paginas, corta = ancho < 104 && String(p).length + String(P).length > 4;
     let placa;
-    if (l.estado.nuevo) placa = T('Sin abrir');
+    if (l.estado.nuevo) placa = T(ancho < 104 ? '¡NUEVO!' : 'Sin abrir');
     else if (p >= P) placa = T('¡Terminado! 🏆');
-    else placa = `${T('Pág. {p} de {P}', { p, P })}<i><b style="width:${Math.round(p / P * 100)}%"></b></i>`;
+    else placa = `${T(corta ? '{p} de {P}' : 'Pág. {p} de {P}', { p, P })}<i><b style="width:${Math.round(p / P * 100)}%"></b></i>`;
     el.innerHTML = `<div class="sombra-suelo"></div>
       <div class="libro3d">
         <div class="cara trasera"></div><div class="cara cantos"></div><div class="cara arriba"></div>
@@ -383,14 +444,14 @@ const Biblioteca = {
         ${l.estado.separador ? `<div class="separador-estante">${Separador.dibujo()}</div>` : ''}
         <div class="cara frente"><img alt="" draggable="false"><div class="brillo"></div>${l.estado.nuevo ? '<div class="cinta-nuevo">' + T('¡NUEVO!') + '</div>' : ''}</div>
       </div>
-      <div class="placa">${placa}</div>`;
+      <div class="placa${l.estado.nuevo ? ' nueva' : ''}">${placa}</div>`;
     const img = $('.frente img', el);
     img.onload = () => {
       if (!l.color) l.color = colorDe(img);
       el.style.setProperty('--color', l.color.oscuro);
     };
     Puente.poner(img, Puente.portada(l));
-    presionable(el, () => abrirLibro(l, el), () => menuLibro(l));
+    presionable(el, () => abrirLibro(l, el), () => { if (Perfiles.esAdulto()) menuLibro(l); else abrirLibro(l, el); });
     return el;
   },
   tarjetaAgregar(ancho, alto) {
@@ -444,6 +505,8 @@ function menuLibro(l) {
     <p>${T('{n} páginas', { n: l.paginas })} · ${T(l.estado.marcadores.length === 1 ? '1 marcador' : '{n} marcadores', { n: l.estado.marcadores.length })}</p>
     <div class="menu-libro">
       <button class="btn-grande" data-a="abrir">${T('📖 Abrir el libro')}</button>
+      <button class="btn-grande gris" data-a="tipo">${T(Perfiles.hayNinos() ? '🏷️ Tipo y edad' : '🏷️ Tipo de libro')}</button>
+      ${Compartir.disponible() ? `<button class="btn-grande gris" data-a="compartir">${T('📤 Compartir')}</button>` : ''}
       <button class="btn-grande gris" data-a="nombre">${T('✏️ Cambiar el nombre')}</button>
       <button class="btn-grande rojo" data-a="quitar">${T('🗑️ Quitar de la biblioteca')}</button>
       <button class="btn-grande gris" data-a="cancelar">${T('Cancelar')}</button>
@@ -454,9 +517,11 @@ function menuLibro(l) {
       const a = b.dataset.a;
       Dialogo.cerrar();
       if (a === 'abrir') {
-        const el = $(`.libro-estante[data-id="${CSS.escape(l.id)}"]`);
+        const el = Biblioteca.elemento(l.id);
         if (el) abrirLibro(l, el);
       } else if (a === 'nombre') cambiarNombre(l);
+      else if (a === 'tipo') Tipos.elegir(l);
+      else if (a === 'compartir') Compartir.libro(l);
       else if (a === 'quitar') {
         const ok = await Dialogo.preguntar(T('¿Quitar este libro?'),
           T('Se borrará <b>{titulo}</b> de este teléfono, junto con sus marcadores. Lo puedes volver a agregar cuando quieras.', { titulo: esc(tituloDe(l)) }),
@@ -480,10 +545,10 @@ function cambiarNombre(l) {
       <button class="btn-grande" data-a="guardar">${T('Guardar')}</button>
     </div>`, d => {
     const entrada = $('#nuevoNombre', d);
-    $('[data-a=original]', d).onclick = () => { l.estado.tituloPropio = ''; Puente.guardarEstado(l); Dialogo.cerrar(); Biblioteca.pintar(); };
+    $('[data-a=original]', d).onclick = () => { l.crudo.tituloPropio = ''; Puente.guardarEstado(l); Dialogo.cerrar(); Biblioteca.pintar(); };
     $('[data-a=guardar]', d).onclick = () => {
       const t = entrada.value.trim();
-      l.estado.tituloPropio = t && t !== l.titulo ? t : '';
+      l.crudo.tituloPropio = t && t !== l.titulo ? t : '';
       Puente.guardarEstado(l);
       Dialogo.cerrar();
       Biblioteca.pintar();
@@ -567,7 +632,7 @@ async function cerrarLibro(sinAnimacion) {
     document.body.appendChild(clon);
     lector.classList.add('entrando');
     await esperar(40);
-    const el = $(`.libro-estante[data-id="${CSS.escape(l.id)}"] .frente img`);
+    const el = $('.frente img', Biblioteca.elemento(l.id) || document.createElement('i'));
     if (el) {
       const r = el.getBoundingClientRect();
       clon.style.transition = 'all .45s cubic-bezier(.4,0,.2,1)';
@@ -730,6 +795,15 @@ const Lector = {
       const r = this.render.getRect();
       this.flip({ x: r.left + 10, y: esquina === 'top' ? 1 : r.height - 2 });
     };
+    // Otro arreglo: la librería elegía «siguiente» o «anterior» por el lugar del dedo en su primer aviso de
+    // movimiento; si el aviso llegaba tarde, pasaba la hoja al revés. Ahora manda hacia dónde va el dedo.
+    const doblar = fc.fold, segunLugar = fc.getDirectionByPoint;
+    let sentido = null;
+    fc.fold = function (p) {
+      sentido = this.calc === null ? lector.sentidoDedo() : null;
+      try { doblar.call(this, p); } finally { sentido = null; }
+    };
+    fc.getDirectionByPoint = function (p) { return sentido === null ? segunLugar.call(this, p) : sentido; };
     fc.stopMove = function () {
       if (this.calc === null) return;
       const pos = this.calc.getPosition();
@@ -741,6 +815,12 @@ const Lector = {
       if (pasa) this.animateFlippingTo(pos, { x: -rect.pageWidth, y }, true);
       else this.animateFlippingTo(pos, { x: rect.pageWidth, y }, false);
     };
+  },
+  /* 0: el dedo va hacia la izquierda (hoja siguiente); 1: hacia la derecha (anterior); null: todavía no se sabe. */
+  sentidoDedo() {
+    const r = this.rastro || [];
+    const dx = r.length > 1 ? r[r.length - 1].x - r[0].x : 0;
+    return Math.abs(dx) < 4 ? null : dx < 0 ? 0 : 1;
   },
   velocidadDedo() {
     const r = this.rastro || [], ahora = performance.now();
@@ -2153,6 +2233,7 @@ const Ajustes = {
     $('#btnAjustes').onclick = () => this.abrir();
     $('.letrero-tabla').addEventListener('click', () => this.abrir());
     $('[data-cerrar-ajustes]').onclick = () => this.cerrar();
+    $('#ajVolver').onclick = () => this.ir('inicio');
     // Un toque fuera del panel lo cierra (sin abrir el libro que está detrás).
     document.addEventListener('pointerdown', e => {
       if (this.abierto() && !e.target.closest('#panelAjustes, #dialogo, #velo')) this.cerrar();
@@ -2171,7 +2252,8 @@ const Ajustes = {
   },
   abierto() { return !$('#panelAjustes').classList.contains('oculto'); },
   abrir() {
-    if (Dialogo.abierto) return;
+    if (Dialogo.abierto || !Perfiles.esAdulto()) return;
+    this.seccion = 'inicio';
     this.pintar();
     $('#panelAjustes').classList.remove('oculto');
     document.body.classList.add('con-ajustes');
@@ -2184,7 +2266,8 @@ const Ajustes = {
     document.body.classList.remove('con-ajustes');
   },
   ponerNombre() {
-    $('#nombreBiblioteca').textContent = document.title = this.letrero(this.nombre);
+    const p = Perfiles.uno();
+    $('#nombreBiblioteca').textContent = document.title = this.letrero(p && p.id !== 'yo' ? p.nombre : this.nombre);
   },
   /* Lo que dice el letrero: con el nombre de la persona o, si no hay, «Mi biblioteca». */
   letrero(nombre) { return nombre ? T('La biblioteca de {nombre}', { nombre }) : T('Mi biblioteca'); },
@@ -2235,84 +2318,145 @@ const Ajustes = {
     return `<div class="ajuste ${extra}"><span class="ajuste-ico">${ico}</span>
       <div class="ajuste-texto"><b>${T(titulo)}</b>${detalle ? `<small>${T(detalle)}</small>` : ''}</div>${control}</div>`;
   },
+  /* Una fila que se toca entera: abre una sección o hace algo. */
+  puerta(id, ico, titulo, detalle, extra = '') {
+    return `<button id="${id}" class="ajuste puerta ${extra}"><span class="ajuste-ico">${ico}</span>
+      <span class="ajuste-texto"><b>${T(titulo)}</b>${detalle ? `<small>${T(detalle)}</small>` : ''}</span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></svg></button>`;
+  },
   puedeVibrar() { return !WEB || !!navigator.vibrate; }, // los iPhone no dejan vibrar desde el navegador
   interruptor(id, encendido) {
     return `<button id="${id}" class="interruptor${encendido ? ' si' : ''}" role="switch" aria-checked="${encendido}" aria-label="${T(encendido ? 'Encendido' : 'Apagado')}"><i></i></button>`;
   },
+
+  /* ---------- los dos volúmenes: salen en General y en el botón 🔊 del libro ---------- */
+  sonidos() {
+    const barra = (clase, valor, minimo, nombre, apagado) => `<div class="ajuste sub${apagado ? ' apagado' : ''}"><span class="ajuste-ico"></span>
+      <input class="${clase}" type="range" min="${minimo}" max="100" step="5" value="${Math.round(valor * 100)}" aria-label="${T(nombre)}"${apagado ? ' disabled' : ''}><output>${Math.round(valor * 100)}%</output></div>`;
+    return this.fila('🔊', 'Efectos', 'Las hojas, el separador y los marcadores', this.interruptor('ajSonido', Sonido.activo)) +
+      barra('volumen-efectos', Sonido.volumen, 0, 'Volumen de los efectos', !Sonido.activo) +
+      (Audiolibro.disponible() ? this.fila('🎧', 'Lector', 'La voz que lee los libros', '') + barra('volumen-lector', Sonido.lector, 10, 'Volumen del lector') : '');
+  },
+  conectarSonidos(caja, repintar) {
+    $('#ajSonido', caja).onclick = () => { Sonido.alternar(); repintar(); Sonido.hoja(); };
+    const barra = (s, alMover, alSoltar) => {
+      const b = $(s, caja);
+      if (!b) return;
+      b.oninput = () => { b.nextElementSibling.textContent = b.value + '%'; alMover(b.value / 100); };
+      b.onchange = alSoltar;
+    };
+    barra('.volumen-efectos', v => { Sonido.volumen = v; }, () => { localStorage.setItem('volumen', String(Sonido.volumen)); Sonido.hoja(); });
+    barra('.volumen-lector', v => { Sonido.lector = v; }, () => { localStorage.setItem('volumenLector', String(Sonido.lector)); Audiolibro.probarVolumen(); });
+  },
+  ventanaSonidos() {
+    Dialogo.abrir('', d => {
+      const pintar = () => {
+        d.innerHTML = `<h3>${T('Sonido')}</h3>${this.sonidos()}<div class="botones"><button class="btn-grande" data-listo>${T('Listo')}</button></div>`;
+        this.conectarSonidos(d, pintar);
+        $('[data-listo]', d).onclick = () => Dialogo.cerrar();
+      };
+      pintar();
+    });
+  },
+
+  /* ---------- las secciones ---------- */
+  SECCIONES: {
+    apariencia: ['🎨', 'Apariencia', 'La librera, la mesa y el letrero'],
+    general: ['⚙️', 'General', 'Idioma, sonido y lectura'],
+    cuenta: ['👤', 'Ayuda y cuenta', 'Tu registro, la privacidad y la versión'],
+  },
+  seccion: 'inicio',
+  ir(cual) {
+    const n = $('#ajNombre');
+    if (n) this.guardarNombre(n.value);
+    this.seccion = cual;
+    this.pintar();
+    $('#listaAjustes').scrollTop = 0;
+    Sonido.tocar('tic', 0.5);
+  },
+  /* Botón «atrás»: de una sección vuelve al inicio de los Ajustes; desde ahí los cierra. */
+  atras() { if (this.seccion === 'inicio') this.cerrar(); else this.ir('inicio'); },
+  contenido: {
+    inicio() {
+      const nombres = Perfiles.lista.length ? [Perfiles.uno('yo'), ...Perfiles.lista].map(p => p.nombre).join(', ') : '';
+      return `<div class="ajuste-grupo-caja">` +
+        this.fila('🌙', 'Luz de noche', 'Hojas más cálidas para leer de noche', this.interruptor('ajNoche', this.noche)) +
+        this.puerta('ajPerfiles', '👥', 'Perfiles', nombres ? esc(nombres) : 'Uno para cada persona, también para niños') +
+        this.puerta('ajOrdenar', '🏷️', 'Ordenar mis libros', Perfiles.hayNinos() ? 'El tipo de cada libro y cuáles pueden ver los niños' : 'El tipo de cada libro arma su propia librera') +
+        `</div><div class="ajuste-grupo-caja">` +
+        Object.keys(this.SECCIONES).map(s => this.puerta('ajSec-' + s, ...this.SECCIONES[s])).join('') + `</div>`;
+    },
+    apariencia() {
+      return this.fila('📚', 'Estilo de la librera', 'El mueble donde están tus libros', this.muestras('librera', LIBRERAS), 'ancho') +
+        this.fila('📖', 'Estilo de la mesa', 'Donde se abre el libro. Combina sola con la librera', this.muestras('mesa', MESAS), 'ancho') +
+        (Perfiles.actual !== 'yo' ? '' : this.fila('🪧', 'Nombre de la biblioteca', 'Aparece en el letrero de arriba',
+          `<input id="ajNombre" type="text" maxlength="20" value="${esc(this.nombre)}" aria-label="${T('Nombre de la biblioteca')}">`, 'ancho'));
+    },
+    general() {
+      const idiomas = Object.keys(IDIOMAS).map(id =>
+        `<button data-idioma="${id}" class="${id === IDIOMA ? 'elegido' : ''}">${IDIOMAS[id]}</button>`).join('');
+      return this.fila('🌎', 'Idioma', 'Los textos de la app (los libros no cambian)', `<div class="opciones">${idiomas}</div>`, 'ancho') +
+        `<h3 class="ajuste-grupo">${T('Sonido')}</h3><div class="ajuste-grupo-caja">` + this.sonidos() +
+        this.puerta('ajVoz', '🗣️', 'Voz del lector', 'Elige quién lee') +
+        `</div><h3 class="ajuste-grupo">${T('Lectura')}</h3><div class="ajuste-grupo-caja">` +
+        this.fila('🖥️', 'Pantalla completa', 'Hoja de borde a borde y sin barras del teléfono', this.interruptor('ajCompleta', Pantalla.completa)) +
+        this.fila('💡', 'Pantalla siempre encendida', 'Que no se apague mientras lees', this.interruptor('ajEncendida', this.encendida)) +
+        (this.puedeVibrar() ? this.fila('📳', 'Vibrar', 'Un toquecito al poner un marcador', this.interruptor('ajVibrar', this.vibrar)) : '') + `</div>`;
+    },
+    cuenta() {
+      const v = Actualizacion.version(), reg = Registro.datos(), version = T('Versión {v}', { v: esc(v.nombre || '') });
+      return `<div class="ajuste-grupo-caja">` + this.puerta('ajAyuda', '❓', 'Ayuda para leer', 'Volver a ver cómo se usa el libro') +
+        (Actualizacion.activa() ? this.puerta('ajVersion', 'ℹ️', 'Buscar una versión nueva', version) : this.fila('ℹ️', 'Versión de la app', version, '')) +
+        this.puerta('ajRegistro', '👤', 'Tu registro', reg && reg.correo ? esc(reg.correo) : 'Sin correo') +
+        (Perfiles.hayNinos() ? this.puerta('ajClave', '🔑', 'Clave de adultos', 'Se pide para salir de un perfil de niños') : '') +
+        `</div><div class="ajuste-grupo-caja">` + this.puerta('ajPrivacidad', '🔒', 'Privacidad', 'Qué datos se guardan y para qué') +
+        this.puerta('ajTerminos', '📜', 'Términos y condiciones', 'Lo que aceptas al usar la app') +
+        this.puerta('ajCreditos', '🔤', 'Créditos del diccionario', 'De dónde salen las palabras') +
+        `</div><div class="ajuste-grupo-caja">` + this.puerta('ajBorrar', '🗑️', 'Borrar mi cuenta y mis datos', 'Tus libros se quedan en este aparato', 'peligro') + `</div>`;
+    },
+  },
   pintar() {
-    const v = Actualizacion.version();
-    const reg = Registro.datos();
-    const idiomas = Object.keys(IDIOMAS).map(id =>
-      `<button data-idioma="${id}" class="${id === IDIOMA ? 'elegido' : ''}">${IDIOMAS[id]}</button>`).join('');
-    const L = $('#listaAjustes');
-    L.innerHTML =
-      this.fila('🌎', 'Idioma', 'Los textos de la app (los libros no cambian)', `<div class="opciones">${idiomas}</div>`, 'ancho') +
-      `<h3 class="ajuste-grupo">🎨 ${T('Personalización')}</h3>` +
-      this.fila('📚', 'Estilo de la librera', 'El mueble donde están tus libros', this.muestras('librera', LIBRERAS), 'ancho') +
-      this.fila('📖', 'Estilo de la mesa', 'Donde se abre el libro. Combina sola con la librera', this.muestras('mesa', MESAS), 'ancho') +
-      `<h3 class="ajuste-grupo">⚙️ ${T('Lectura y sonido')}</h3>` +
-      this.fila('🔊', 'Sonido de las hojas', 'Al pasar las hojas, ojear y marcar', this.interruptor('ajSonido', Sonido.activo)) +
-      `<div class="ajuste sub${Sonido.activo ? '' : ' apagado'}"><span class="ajuste-ico"></span><div class="ajuste-texto"><b>${T('Volumen')}</b></div>
-        <input id="ajVolumen" type="range" min="0" max="100" step="5" value="${Math.round(Sonido.volumen * 100)}" aria-label="${T('Volumen')}"></div>` +
-      (this.puedeVibrar() ? this.fila('📳', 'Vibrar', 'Un toquecito al poner un marcador', this.interruptor('ajVibrar', this.vibrar)) : '') +
-      this.fila('🖥️', 'Pantalla completa', 'Hoja de borde a borde y sin barras del teléfono', this.interruptor('ajCompleta', Pantalla.completa)) +
-      this.fila('🌙', 'Luz de noche', 'Hojas más cálidas y suaves para leer de noche', this.interruptor('ajNoche', this.noche)) +
-      this.fila('💡', 'Pantalla siempre encendida', 'Que no se apague mientras lees', this.interruptor('ajEncendida', this.encendida)) +
-      this.fila('🎧', 'Voz del audiolibro', 'La voz del teléfono que lee los libros', `<button id="ajVoz" class="btn-chico">${T('Ajustes de voz')}</button>`) +
-      this.fila('🏷️', 'Nombre de la biblioteca', 'Aparece en el letrero de arriba',
-        `<input id="ajNombre" type="text" maxlength="20" value="${esc(this.nombre)}" aria-label="${T('Nombre de la biblioteca')}">`, 'ancho') +
-      this.fila('👤', 'Tu registro', reg && reg.correo ? esc(reg.correo) : 'Sin correo', `<button id="ajRegistro" class="btn-chico">${T('Cambiar')}</button>`) +
-      this.fila('❓', 'Ayuda para leer', 'Volver a ver cómo se usa el libro', `<button id="ajAyuda" class="btn-chico">${T('Ver la ayuda')}</button>`) +
-      this.fila('ℹ️', 'Versión de la app', T('Versión {v}', { v: esc(v.nombre || '') }),
-        `<button id="ajVersion" class="btn-chico">${T('Buscar')}</button>`) +
-      this.fila('🔤', 'Créditos del diccionario', 'De dónde salen las palabras', `<button id="ajCreditos" class="btn-chico">${T('Ver')}</button>`);
+    const L = $('#listaAjustes'), s = this.SECCIONES[this.seccion];
+    $('#ajTitulo').textContent = s ? s[0] + ' ' + T(s[1]) : '⚙️ ' + T('Ajustes');
+    $('#ajVolver').classList.toggle('oculto', !s);
+    L.innerHTML = this.contenido[this.seccion].call(this);
 
     $$('[data-idioma]', L).forEach(b => { b.onclick = () => this.ponerIdioma(b.dataset.idioma); });
     $$('.muestras [data-librera]', L).forEach(b => { b.onclick = () => this.elegirEstilo('librera', b.dataset.librera); });
     $$('.muestras [data-mesa]', L).forEach(b => { b.onclick = () => this.elegirEstilo('mesa', b.dataset.mesa); });
-    $('#ajSonido', L).onclick = () => {
-      Sonido.activo = !Sonido.activo;
-      localStorage.setItem('sonido', Sonido.activo ? 'si' : 'no');
-      $('#btnSonido').classList.toggle('apagado', !Sonido.activo);
-      this.pintar();
-      Sonido.hoja();
-    };
-    const vol = $('#ajVolumen', L);
-    vol.oninput = () => { Sonido.volumen = vol.value / 100; };
-    vol.onchange = () => { localStorage.setItem('volumen', String(Sonido.volumen)); Sonido.hoja(); };
-    $('#ajCreditos', L).onclick = () => Dialogo.preguntar(T('Créditos del diccionario'),
-      T('Los significados vienen del <b>Wikcionario</b> (es.wiktionary.org y en.wiktionary.org, por medio de kaikki.org) y las palabras más usadas, de <b>FrequencyWords</b>, de Hermit Dave. Están resumidos y adaptados, con licencia <b>CC BY-SA 4.0</b> (creativecommons.org/licenses/by-sa/4.0).<br><br>La pronunciación del inglés viene del <b>CMU Pronouncing Dictionary</b>, © 1993-2015 Carnegie Mellon University.'),
-      [{ texto: T('Listo'), valor: true }]);
-    if (this.puedeVibrar()) $('#ajVibrar', L).onclick = () => {
-      this.vibrar = !this.vibrar;
-      localStorage.setItem('vibrar', this.vibrar ? 'si' : 'no');
-      this.pintar();
-      Puente.vibrar(25);
-    };
-    $('#ajCompleta', L).onclick = () => { Pantalla.alternar(); this.pintar(); };
-    $('#ajNoche', L).onclick = () => {
-      this.noche = !this.noche;
-      localStorage.setItem('noche', this.noche ? 'si' : 'no');
-      document.body.classList.toggle('noche', this.noche);
-      this.pintar();
-    };
-    $('#ajEncendida', L).onclick = () => {
-      this.encendida = !this.encendida;
-      localStorage.setItem('pantallaEncendida', this.encendida ? 'si' : 'no');
-      this.pintar();
-    };
+    if ($('#ajSonido', L)) this.conectarSonidos(L, () => this.pintar());
     const nom = $('#ajNombre', L);
-    nom.onchange = () => this.guardarNombre(nom.value);
-    nom.onkeydown = e => { if (e.key === 'Enter') nom.blur(); };
-    $('#ajRegistro', L).onclick = () => { this.cerrar(); Registro.abrir(true); };
-    $('#ajAyuda', L).onclick = () => {
+    if (nom) {
+      nom.onchange = () => this.guardarNombre(nom.value);
+      nom.onkeydown = e => { if (e.key === 'Enter') nom.blur(); };
+    }
+    const al = (id, hacer) => { const b = $('#' + id, L); if (b) b.onclick = hacer; };
+    const interruptor = (id, que, clave, despues) => al(id, () => {
+      this[que] = !this[que];
+      localStorage.setItem(clave, this[que] ? 'si' : 'no');
+      this.pintar();
+      if (despues) despues();
+    });
+    for (const x of Object.keys(this.SECCIONES)) al('ajSec-' + x, () => this.ir(x));
+    interruptor('ajNoche', 'noche', 'noche', () => document.body.classList.toggle('noche', this.noche));
+    interruptor('ajEncendida', 'encendida', 'pantallaEncendida');
+    interruptor('ajVibrar', 'vibrar', 'vibrar', () => Puente.vibrar(25));
+    al('ajCompleta', () => { Pantalla.alternar(); this.pintar(); });
+    al('ajOrdenar', () => { this.cerrar(); Ordenar.abrir(); });
+    al('ajPerfiles', () => { this.cerrar(); Perfiles.abrir(); });
+    al('ajClave', () => Perfiles.crearClave());
+    al('ajRegistro', () => { this.cerrar(); Registro.abrir(true); });
+    al('ajPrivacidad', () => Privacidad.abrir());
+    al('ajTerminos', () => Terminos.abrir());
+    al('ajBorrar', () => Privacidad.borrar());
+    al('ajVersion', () => Actualizacion.buscar(true)); // en Google Play actualiza la tienda
+    al('ajAyuda', () => {
       localStorage.setItem('ayudaVista', '');
       avisar(T('La ayuda saldrá cuando abras un libro.'));
-    };
-    $('#ajVersion', L).onclick = () => Actualizacion.buscar(true);
-    $('#ajVoz', L).onclick = () => {
-      if (Audiolibro.disponible()) Android.vozAjustes(); else avisar(T('El audiolibro funciona en el teléfono.'));
-    };
+    });
+    al('ajVoz', () => { if (Audiolibro.disponible()) Android.vozAjustes(); else avisar(T('El audiolibro funciona en el teléfono.')); });
+    al('ajCreditos', () => Dialogo.preguntar(T('Créditos del diccionario'),
+      T('Los significados vienen del <b>Wikcionario</b> (es.wiktionary.org y en.wiktionary.org, por medio de kaikki.org) y las palabras más usadas, de <b>FrequencyWords</b>, de Hermit Dave. Están resumidos y adaptados, con licencia <b>CC BY-SA 4.0</b> (creativecommons.org/licenses/by-sa/4.0).<br><br>La pronunciación del inglés viene del <b>CMU Pronouncing Dictionary</b>, © 1993-2015 Carnegie Mellon University.'),
+      [{ texto: T('Listo'), valor: true }]));
   },
 };
 
@@ -2327,10 +2471,14 @@ window.atras = function () {
   if (!$('#cuadricula').classList.contains('oculto')) { Cuadricula.cerrar(); return true; }
   if (!$('#panelMarcadores').classList.contains('oculto')) { PanelMarcadores.cerrar(); return true; }
   if (!$('#ayudaLector').classList.contains('oculto')) { cerrarAyuda(); return true; }
-  if (Ajustes.abierto()) { Ajustes.cerrar(); return true; }
+  if (Privacidad.abierta()) { Privacidad.cerrar(); return true; }
+  if (Terminos.abierto()) { if (Terminos.obliga()) return false; Terminos.cerrar(); return true; }
+  if (Ajustes.abierto()) { Ajustes.atras(); return true; }
   if (Galeria.abierta()) { Galeria.cerrar(); return true; }
   if (Registro.abierto()) return Registro.atras();
   if (Permiso.abierto()) return false;
+  if (Ordenar.abierto()) { Ordenar.cerrar(); return true; }
+  if (Perfiles.abierta()) return Perfiles.atras();
   if (Lupa.abierta) { Lupa.cerrar(); return true; }
   if (Audiolibro.activo) { Audiolibro.cerrar(); return true; }
   if (Lector.l) { cerrarLibro(); return true; }
@@ -2347,8 +2495,13 @@ window.alImportar = async function (info) {
     caja.classList.add('oculto');
     if (Lector.l) await cerrarLibro(true);
     await Biblioteca.cargar(info.id);
+    const l = LIBROS.find(x => x.id === info.id);
+    if (l && Galeria.pidio === l.id && !l.crudo.tipo) { Tipos.poner(l, 'infantil', 0); Biblioteca.pintar(l.id); } // los cuentos de la galería son para todos
+    Galeria.pidio = null;
     Galeria.pintar();
     Sonido.tocar('pegar', 0.8);
+    if (l && !l.crudo.tipo && !info.actualizado) Tipos.preguntar(l.id);
+    if (l && Perfiles.actual && !Perfiles.puedeVer(l)) { avisar(T('📗 El libro se guardó. Una persona adulta tiene que elegir si lo puedes leer.'), 4500); return; }
     avisar(T(info.actualizado ? '📗 Libro actualizado a la nueva versión. Tus marcadores siguen ahí.' : '📗 ¡Nuevo libro en tu biblioteca!'), 4000);
   } else if (info.estado === 'error') {
     caja.classList.add('oculto');
@@ -2390,8 +2543,13 @@ async function iniciar() {
   Audiolibro.iniciar();
   Diccionario.iniciar();
   Galeria.iniciar();
+  Privacidad.iniciar();
+  Biblioteca.iniciar();
+  Ordenar.iniciar();
+  Perfiles.iniciar();
   Registro.iniciar();
   Permiso.iniciar();
+  Terminos.iniciar();
 
   // Mientras hay una ventana encima, el libro no debe recibir los movimientos del dedo.
   for (const tipo of ['touchmove', 'touchend', 'mousemove', 'mouseup']) {
@@ -2406,7 +2564,7 @@ async function iniciar() {
   $('#btnMarcarAqui').onclick = () => { PanelMarcadores.cerrar(); Marcadores.dialogo(); };
   $('#btnPaginas').onclick = () => Cuadricula.abrir();
   $('#btnLupa').onclick = () => (Lupa.abierta ? Lupa.cerrar() : Lupa.abrir(Lector.visibles()[Lector.visibles().length - 1]));
-  $('#btnSonido').onclick = () => Sonido.alternar();
+  $('#btnSonido').onclick = () => Ajustes.ventanaSonidos();
   $('#btnCompleta').onclick = () => Pantalla.alternar();
   $('#velo').onclick = () => Dialogo.cerrar();
   $('#ayudaLector .btn-grande').onclick = () => cerrarAyuda();

@@ -6,7 +6,7 @@
    --------------------------------------------------------- */
 const Galeria = {
   base: WEB ? new URL('galeria/', document.baseURI).href : 'https://contacto319.github.io/mi-biblioteca/galeria/',
-  libros: null, filtro: 'todos', pidiendo: null,
+  libros: null, filtro: 'todos', pidiendo: null, pidio: null,
   NIVELES: { 1: 'Muy fácil', 2: 'Fácil', 3: 'Más texto' },
   GRUPOS: { en: 'En inglés', es: 'En español' },
 
@@ -85,9 +85,9 @@ const Galeria = {
   tocar(x) {
     if (!x) return;
     const ya = this.enBiblioteca(x);
-    if (!ya) { Puente.agregarDeInternet(this.base + x.pdf); return; }
+    if (!ya) { this.pidio = x.id; Puente.agregarDeInternet(this.base + x.pdf); return; }
     this.cerrar();
-    const el = $(`.libro-estante[data-id="${CSS.escape(ya.id)}"]`);
+    const el = Biblioteca.elemento(ya.id);
     if (el) { el.scrollIntoView({ block: 'center' }); abrirLibro(ya, el); }
   },
 };

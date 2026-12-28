@@ -107,6 +107,14 @@ const Audiolibro = {
   estado(texto) { $('#vozEstado').textContent = texto; },
 
   /* ---------- la voz del teléfono ---------- */
+  ponerVolumen() { if (Android.vozVolumen) Android.vozVolumen(Sonido.lector); },
+  /* Al soltar la barra del volumen: si está leyendo, repite la frase con el volumen nuevo; si no, dice una de prueba. */
+  async probarVolumen() {
+    if (this.sonando) { this.empezarEn(this.pagina, this.frase); return; }
+    if (this.activo || !await this.prepararVoz()) return;
+    this.ponerVolumen();
+    Android.vozHablar('volumen:' + Date.now(), T('Así se oye el lector.'), IDIOMA, 1);
+  },
   prepararVoz() {
     if (this.voz === 'lista') return Promise.resolve(true);
     if (!this.esperaVoz) {
@@ -193,6 +201,7 @@ const Audiolibro = {
     this.frase = frase < 0 ? info.frases.length - 1 : Math.min(frase, info.frases.length - 1);
     const f = info.frases[this.frase];
     this.resaltar(p, f, null);
+    this.ponerVolumen();
     const r = Android.vozHablar(`${ficha}:${p}:${this.frase}`, f.voz, this.idioma, VELOCIDADES[this.velocidad].v);
     if (r !== 1) {
       this.sonando = false; this.pintarBotones();

@@ -400,6 +400,7 @@ const Diccionario = {
     if (!Audiolibro.disponible()) return;
     const lista = await Audiolibro.prepararVoz();
     if (!this.activo) return;
+    if (lista) Audiolibro.ponerVolumen();
     const r = lista ? Android.vozHablar('dic:' + Date.now(), texto, lengua, lento ? 0.5 : 0.85) : 0;
     const f = $('#tarjetaDic .dic-falta');
     if (r === 1 || !f) return;

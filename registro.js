@@ -49,7 +49,8 @@ const Registro = {
       ${WEB ? '' : `<button class="btn-registro" data-via="google"><span>👤</span>${T('Usar mi cuenta de Google')}</button>`}
       <button class="btn-registro" data-via="correo"><span>✉️</span>${T('Escribir mi correo')}</button>
       ${this.cancelable ? `<button class="registro-enlace" data-cancelar>${T('Cancelar')}</button>` : ''}
-      <small>🔒 ${T('Para darte permiso se envían a EducaT-e tu nombre, tu correo y el tipo de aparato. Tus libros nunca se envían. Si eres menor de edad, que lo haga tu mamá o tu papá.')}</small>`;
+      <small>🔒 ${T('Para darte permiso se envían a EducaT-e tu nombre, tu correo y el tipo de aparato. Tus libros nunca se envían. Si eres menor de edad, que lo haga tu mamá o tu papá.')} <button class="enlace-chico" data-privacidad>${T('Leer la política de privacidad')}</button></small>`;
+    $('[data-privacidad]', c).onclick = () => Privacidad.abrir();
     $$('[data-via]', c).forEach(b => { b.onclick = () => this.usar(b.dataset.via); });
     const x = $('[data-cancelar]', c);
     if (x) x.onclick = () => this.cancelar();
@@ -78,6 +79,7 @@ const Registro = {
   pedirNombre() {
     this.paso = 'nombre';
     const c = $('#registroTarjeta');
+    const acepto = Terminos.aceptados();
     const nombre = Ajustes.nombre || (this.via === 'google' ? this.nombreDelCorreo(this.correo) : '');
     c.innerHTML = `<div class="registro-letrero"><b id="registroVista"></b></div>
       <h2>${T('¿Cómo te llamas?')}</h2>
@@ -87,6 +89,8 @@ const Registro = {
           <input id="registroCorreo" type="email" inputmode="email" autocomplete="email" autocapitalize="off" maxlength="80" placeholder="${T('nombre@correo.com')}" value="${esc(this.correo)}">` : ''}
         <label for="registroNombre">${T('Tu nombre')}</label>
         <input id="registroNombre" type="text" autocomplete="given-name" autocapitalize="words" maxlength="20" value="${esc(nombre)}">
+        ${acepto ? '' : `<label class="registro-permiso"><input id="registroTerminos" type="checkbox"><span>${T('Soy mayor de edad y acepto los términos y condiciones.')}
+          <i><button type="button" class="enlace-chico" data-terminos>${T('Leer los términos')}</button></i></span></label>`}
         <label class="registro-permiso"><input id="registroPermiso" type="checkbox"${this.acepto() ? ' checked' : ''}>
           <span>${T('Acepto que <b>EducaT-e</b> guarde mi nombre y mi correo para avisarme de libros y novedades.')}
           <i>${T('Es opcional: el permiso para usar la app no depende de esto.')}</i></span></label>
@@ -102,6 +106,7 @@ const Registro = {
     $$('input:not([type=checkbox])', c).forEach(i => i.addEventListener('focus', () => $('#registro').classList.add('escribiendo')));
     $('#registroForma', c).addEventListener('input', () => { $('#registroError').textContent = ''; });
     $('[data-volver]', c).onclick = () => this.elegir();
+    if (!acepto) $('[data-terminos]', c).onclick = e => { e.preventDefault(); Terminos.abrir(); };
     $('#registroForma', c).onsubmit = e => {
       e.preventDefault();
       if (correo) {
@@ -109,6 +114,10 @@ const Registro = {
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(this.correo)) { this.falta(correo, 'Revisa el correo: le falta algo.'); return; }
       }
       if (!campo.value.trim()) { this.falta(campo, 'Escribe tu nombre para ponerlo en el letrero.'); return; }
+      if (!acepto) {
+        if (!$('#registroTerminos', c).checked) { this.falta($('#registroTerminos', c), 'Para seguir, acepta los términos y condiciones.'); return; }
+        Terminos.aceptar();
+      }
       const permiso = $('#registroPermiso', c);
       this.guardar(campo.value, !!permiso && permiso.checked);
     };

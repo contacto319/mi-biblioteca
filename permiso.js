@@ -54,12 +54,30 @@ const Permiso = {
     this.revisar();
   },
 
+  /* Se borró la cuenta: este aparato olvida el registro y el permiso, y vuelve a la bienvenida.
+     Si estaba bloqueado conserva su número, para que borrar la cuenta no quite el bloqueo. */
+  async olvidar(queda) {
+    const id = this.id();
+    clearTimeout(this.reloj);
+    if (Lector.l) await cerrarLibro(true);
+    localStorage.removeItem('permiso');
+    localStorage.removeItem('registro');
+    localStorage.removeItem('terminos');
+    if (queda) this.guardar({ id });
+    this.sinRed = false;
+    Ajustes.cerrar(); // guarda lo escrito en el nombre: por eso va antes de vaciarlo
+    Ajustes.guardarNombre('');
+    Perfiles.olvidar();
+    $('#permiso').classList.add('oculto');
+    Registro.abrir(false);
+  },
+
   async preguntar(que) {
     const corte = new AbortController(), t = setTimeout(() => corte.abort(), 25000);
     try {
       const r = await fetch(SERVIDOR_PERMISOS, { // como texto simple: así el navegador deja leer la respuesta de Google
         method: 'POST', credentials: 'omit', cache: 'no-store', signal: corte.signal,
-        body: JSON.stringify({ id: this.id(), version: Actualizacion.version().nombre || '', ...que }),
+        body: JSON.stringify({ id: this.id(), version: Actualizacion.version().nombre || '', terminos: Terminos.aceptados() ? TERMINOS : undefined, ...que }),
       });
       return await r.json();
     } finally { clearTimeout(t); }
@@ -91,6 +109,7 @@ const Permiso = {
     $('#permiso').classList.add('oculto');
     $('#permisoTarjeta').innerHTML = '';
     Sonido.tocar('abrir', 0.7);
+    Tipos.preguntarPendiente();
     avisar(T(primeraVez ? '¡Hola, {nombre}! Esta es tu biblioteca.' : 'Listo, ya puedes seguir leyendo.', { nombre: Ajustes.nombre }), 3200);
   },
 
@@ -111,6 +130,7 @@ const Permiso = {
       <p id="permisoRed" role="status">${this.sinRed ? T('No pude conectarme. Revisa el internet; lo intento otra vez en un momento.') : ''}</p>
       <button class="btn-grande" data-revisar>${T(e === 'porPedir' ? 'Intentar otra vez' : 'Revisar ahora')}</button>
       ${e === 'porPedir' || e === 'pendiente' ? `<button class="registro-enlace" data-cambiar>${T('Cambiar mi nombre o mi correo')}</button>` : ''}
+      ${e === 'porPedir' ? '' : `<button class="registro-enlace" data-borrar>${T('Borrar mi cuenta y mis datos')}</button>`}
       ${Actualizacion.nueva ? `<button class="registro-enlace" data-version>${T('¡Hay una versión nueva ({v})!', { v: esc(Actualizacion.nueva.version) })}</button>` : ''}`;
     $('#permiso').classList.remove('oculto');
     const boton = (s, f) => { const b = $(s, $('#permisoTarjeta')); if (b) b.onclick = f; };
@@ -119,7 +139,8 @@ const Permiso = {
       await this.revisar();
       if (this.abierto() && !this.sinRed && this.datos().estado === 'pendiente') $('#permisoRed').textContent = T('Todavía no está aprobada.');
     });
-    boton('[data-cambiar]', () => { clearTimeout(this.reloj); $('#permiso').classList.add('oculto'); Registro.abrir(true); });
+    boton('[data-cambiar]', async () => { if (!await Perfiles.permiso()) return; clearTimeout(this.reloj); $('#permiso').classList.add('oculto'); Registro.abrir(true); });
+    boton('[data-borrar]', () => Privacidad.borrar());
     boton('[data-version]', () => Actualizacion.ofrecer());
     // Al principio pregunta seguido, para abrirse casi al instante; después, con calma.
     const min = (Date.now() - this.esperando) / 6e4;

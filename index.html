@@ -28,7 +28,9 @@
     </div>
   </header>
   <button id="avisoVersion" class="oculto"><span class="tablita"><b id="avisoVersionTexto" data-t>¡Hay una versión nueva!</b><small data-t>Toca aquí para actualizar</small></span></button>
+  <div id="navLibreras" class="oculto"></div>
   <div id="estantes"></div>
+  <button id="btnPerfil" aria-label="Perfiles">👤</button>
   <button id="btnAjustes" aria-label="Ajustes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" /><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" /><circle cx="12" cy="12" r="6.6" /></svg></button>
 </section>
 
@@ -194,10 +196,42 @@
   <div id="galeriaLista"></div>
 </section>
 
+<!-- ============ PRIVACIDAD ============ -->
+<section id="privacidad" class="hoja-panel oculto">
+  <header class="panel-cabecera">
+    <h2 data-t>🔒 Privacidad</h2>
+    <button class="btn-redondo cerrar" data-cerrar-privacidad aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+  </header>
+  <div id="privacidadTexto"></div>
+</section>
+
+<!-- ============ TÉRMINOS Y CONDICIONES ============ -->
+<section id="terminos" class="hoja-panel oculto">
+  <header class="panel-cabecera">
+    <h2 data-t>📜 Términos y condiciones</h2>
+    <button class="btn-redondo cerrar" data-cerrar-terminos aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+  </header>
+  <div id="terminosTexto"></div>
+  <footer id="terminosPie">
+    <label><input id="terminosAcepto" type="checkbox"> <span data-t>Soy mayor de edad y acepto los términos y condiciones.</span></label>
+    <button id="terminosSeguir" class="btn-grande" disabled data-t>Continuar</button>
+  </footer>
+</section>
+
+<!-- ============ ORDENAR MIS LIBROS ============ -->
+<section id="ordenar" class="hoja-panel oculto">
+  <header class="panel-cabecera">
+    <h2 data-t>🏷️ Ordenar mis libros</h2>
+    <button class="btn-redondo cerrar" data-cerrar-ordenar aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+  </header>
+  <div id="ordenarLista"></div>
+</section>
+
 <!-- ============ AJUSTES ============ -->
 <section id="panelAjustes" class="hoja-panel lateral oculto">
   <header class="panel-cabecera">
-    <h2 data-t>⚙️ Ajustes</h2>
+    <button id="ajVolver" class="btn-redondo oculto" aria-label="Volver"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg></button>
+    <h2 id="ajTitulo"></h2>
     <button class="btn-redondo cerrar" data-cerrar-ajustes aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
   </header>
   <div id="listaAjustes"></div>
@@ -208,6 +242,9 @@
 <section id="registro" class="oculto"><div id="registroTarjeta"></div></section>
 <!-- Esperando el permiso de EducaT-e -->
 <section id="permiso" class="oculto"><div id="permisoTarjeta"></div></section>
+
+<!-- ¿Quién va a leer? -->
+<section id="perfiles" class="oculto"><div id="perfilesTarjeta"></div></section>
 
 <div id="velo" class="oculto"></div>
 <div id="dialogo" class="oculto"></div>
@@ -223,6 +260,10 @@
 <script src="audiolibro.js"></script>
 <script src="diccionario.js"></script>
 <script src="galeria.js"></script>
+<script src="privacidad.js"></script>
+<script src="libreras.js"></script>
+<script src="perfiles.js"></script>
+<script src="terminos.js"></script>
 <script src="registro.js"></script>
 <script src="permiso.js"></script>
 </body>

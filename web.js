@@ -10,7 +10,7 @@
    --------------------------------------------------------- */
 (() => {
 'use strict';
-const CODIGO = 18, VERSION = '1.15';
+const CODIGO = 19, VERSION = '1.16';
 const UA = navigator.userAgent;
 const ES_APPLE = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1); // el iPad dice ser una Mac
 const INSTALADA = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
@@ -477,6 +477,22 @@ async function agregarDeInternet(url) {
   await importar(f);
 }
 
+/* ---------- compartir un libro con el menú del iPhone ---------- */
+function puedeCompartir() {
+  try { return navigator.canShare({ files: [new File(['%PDF'], 'libro.pdf', { type: 'application/pdf' })] }); } catch (e) { return false; }
+}
+async function archivoPara(id, titulo) {
+  const info = infos.get(id), partes = [];
+  for (let i = 0; i * TROZO < info.tamano; i++) {
+    const t = await leer('trozos', [info.lote, i]);
+    if (!t) throw new Error('Falta un pedazo del libro');
+    partes.push(new Blob([t])); // en pedazos: así un libro grande no llena la memoria
+  }
+  const nombre = titulo.replace(/[\\/:*?"<>|\x00-\x1f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'Libro';
+  return new File(partes, nombre + '.pdf', { type: 'application/pdf' });
+}
+const compartirLibro = f => navigator.share({ files: [f] });
+
 let importando = false;
 async function importar(f) {
   if (importando) return;
@@ -591,10 +607,13 @@ async function vozIniciar() {
   for (let i = 0; i < 25 && !SS.getVoices().length; i++) await dormir(100); // la lista de voces tarda en llegar
   avisarVoz({ e: 'lista' });
 }
+let volumenVoz = 1;
+function vozVolumen(v) { volumenVoz = limitar(v, 0, 1); }
 function decir(texto, lengua, rapidez) {
   const u = new SpeechSynthesisUtterance(texto), voz = vozPara(lengua);
   if (voz) u.voice = voz;
   u.lang = voz ? voz.lang.replace('_', '-') : lengua === 'en' ? 'en-US' : 'es-MX';
+  u.volume = volumenVoz;
   u.rate = ES_APPLE && rapidez > 1 ? 1 + (rapidez - 1) * 0.55 : rapidez; // en iPhone el «rápido» corre mucho más
   return u;
 }
@@ -631,7 +650,7 @@ function vozParar() { frase = null; if (SS) SS.cancel(); }
 /* El iPhone solo deja hablar si la primera vez se pidió con un toque: se aprovecha el del botón 🎧. */
 let vozDesbloqueada = false;
 document.addEventListener('click', e => {
-  if (vozDesbloqueada || !SS || !e.target.closest('#btnVoz, #btnDic')) return;
+  if (vozDesbloqueada || !SS || !e.target.closest('#btnVoz, #btnDic, .volumen-lector')) return;
   vozDesbloqueada = true;
   const u = new SpeechSynthesisUtterance('.');
   u.volume = 0; u.rate = 2;
@@ -727,7 +746,7 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden) { encender(); return; }
   vozParar();
   avisarVoz({ e: 'pausa-app' });
-  if (typeof Lector !== 'undefined' && Lector.l) guardarEstado(Lector.l.id, JSON.stringify(Lector.l.estado));
+  if (typeof Lector !== 'undefined' && Lector.l) Puente.guardarEstado(Lector.l);
 });
 // El iPhone ignora «user-scalable=no»: sin esto, al abrir los dedos se agranda la página y no la hoja.
 for (const g of ['gesturestart', 'gesturechange']) document.addEventListener(g, e => e.preventDefault(), { passive: false });
@@ -833,11 +852,12 @@ window.Android = {
   libros, guardarEstado, eliminarLibro,
   agregarLibro() { entrada.click(); },
   agregarDeInternet,
+  puedeCompartir, archivoPara, compartirLibro,
   importar, // para las pruebas
   pdfjs, documento,
   ponerImagen, quitarImagen, ponerFondo,
   tieneImagen: img => !!img._pag,
-  vozIniciar, vozHablar, vozParar, vozAjustes,
+  vozIniciar, vozHablar, vozVolumen, vozParar, vozAjustes,
   pantallaEncendida, recorte,
   esPantallaCompleta: () => localStorage.getItem('pantallaCompleta') === 'si',
   pantallaCompleta(si) { localStorage.setItem('pantallaCompleta', si ? 'si' : 'no'); },
