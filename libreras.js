@@ -61,7 +61,7 @@ const Tipos = {
       pintar(d);
       d.onclick = e => {
         const b = e.target.closest('button');
-        if (!b) return;
+        if (!b || !d.contains(b)) return; // el toque era de la ventana anterior, que ya se cerró
         if (b.dataset.a === 'despues') { Dialogo.cerrar(); return; }
         if (b.dataset.a === 'guardar') {
           if (otro) tipo = this.deTexto($('#tipoNuevo', d).value) || tipo;
@@ -123,15 +123,20 @@ const Ordenar = {
 /* ---------- COMPARTIR: manda el PDF por WhatsApp, correo, etc. con el menú del propio aparato. Las marcas no van. ---------- */
 const Compartir = {
   disponible() { return NATIVO && !!Android.compartirLibro && (!WEB || Android.puedeCompartir()); },
-  async libro(l) {
-    if (!this.disponible()) { avisar(T('Este aparato no deja compartir archivos desde aquí.')); return; }
+  /* La primera vez recuerda qué se puede compartir. Lo usa también Envios. */
+  async aceptaAviso() {
     if (!localStorage.getItem('avisoCompartir')) {
       const si = await Dialogo.preguntar(T('Antes de compartir'),
         T('Comparte solo libros tuyos, gratuitos o que tengas permiso de compartir. Compartir libros con derechos de autor puede ser ilegal, y quien lo envía es responsable.'),
         [{ texto: T('Cancelar'), clase: 'gris', valor: false }, { texto: T('Entendido'), valor: true }]);
-      if (!si) return;
+      if (!si) return false;
       localStorage.setItem('avisoCompartir', 'si');
     }
+    return true;
+  },
+  async libro(l) {
+    if (!this.disponible()) { avisar(T('Este aparato no deja compartir archivos desde aquí.')); return; }
+    if (!await this.aceptaAviso()) return;
     if (!WEB) { Android.compartirLibro(l.id, tituloDe(l)); return; }
     // El iPhone solo abre su menú justo después de un toque: primero se prepara el archivo y luego se toca «Enviar».
     Dialogo.abrir(`<h3>${T('Preparando el libro…')}</h3><p>${esc(tituloDe(l))}</p>`);

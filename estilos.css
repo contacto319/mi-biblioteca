@@ -322,8 +322,8 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
 #ojearVista img { display: block; width: 100%; aspect-ratio: var(--proporcion, .707); object-fit: cover; background: #eee6d6; }
 #ojearVista span { display: block; font: bold 12px/1.6 "Roboto", sans-serif; }
 
-#ayudaLector { position: absolute; inset: 0; z-index: 50; background: rgba(15, 8, 3, .72); display: flex; align-items: center; justify-content: center; padding: 18px; }
-.ayuda-tarjeta { max-width: 420px; padding: 18px 20px; border-radius: 14px; background: #fbf5e7 url(img/papel.png); background-blend-mode: multiply; box-shadow: 0 12px 30px rgba(0,0,0,.6); }
+#ayudaLector { position: fixed; inset: 0; z-index: 57; background: rgba(15, 8, 3, .72); display: flex; align-items: center; justify-content: center; padding: 18px; }
+.ayuda-tarjeta { max-width: 420px; max-height: 100%; overflow-y: auto; touch-action: pan-y; padding: 18px 20px; border-radius: 14px; background: #fbf5e7 url(img/papel.png); background-blend-mode: multiply; box-shadow: 0 12px 30px rgba(0,0,0,.6); }
 .ayuda-tarjeta h2 { margin: 0 0 8px; font-family: Georgia, serif; color: #2f5f2f; }
 .ayuda-tarjeta p { margin: 8px 0; font-size: 15px; line-height: 1.4; display: flex; gap: 10px; }
 .ayuda-ico { font-size: 22px; flex: 0 0 auto; }
@@ -1036,8 +1036,13 @@ body.perfil-nino .letrero-tabla { cursor: default; }
 /* Términos y condiciones: con la casilla abajo cuando hay que aceptarlos */
 #terminos { inset: 0; z-index: 66; animation: subir .3s ease; }
 #terminosPie { display: none; padding: 12px calc(18px + var(--sa-r, 0px)) calc(14px + var(--sa-b, 0px)) calc(18px + var(--sa-l, 0px)); border-top: 2px solid #d8c9a8; background: #f1e7d0; }
-#terminos.obliga #terminosPie { display: block; }
-#terminos.obliga [data-cerrar-terminos] { visibility: hidden; }
+/* A quien ya usaba la app: una ventanita con la casilla. El texto solo sale si toca «Leer». */
+#terminos.obliga:not(.leyendo) { display: flex; align-items: center; justify-content: center; padding: 18px; background: rgba(30,18,8,.72); }
+#terminos.oculto { display: none !important; }
+#terminos.obliga:not(.leyendo) > :not(#terminosPie) { display: none; }
+#terminos.obliga:not(.leyendo) > #terminosPie { display: block; box-sizing: border-box; width: 100%; max-width: 420px; max-height: 100%; overflow-y: auto; padding: 20px; border: 0; border-radius: 18px; background: #f7efdc; box-shadow: 0 14px 40px rgba(0,0,0,.5); }
+#terminosPie h2 { margin: 0 0 14px; font-family: Georgia, serif; font-size: 22px; text-align: center; color: #2f5f2f; }
+#terminosLeer { display: block; margin: 0 auto 14px; padding: 10px; font-size: 15px; }
 #terminosPie label { display: flex; align-items: center; gap: 12px; max-width: 680px; margin: 0 auto 10px; font-size: 15.5px; font-weight: bold; line-height: 1.3; color: #33210f; }
 #terminosPie input { flex: none; width: 26px; height: 26px; margin: 0; accent-color: #3f8a36; }
 #terminosPie .btn-grande { display: block; width: 100%; max-width: 680px; margin: 0 auto; }
@@ -1059,6 +1064,69 @@ body.perfil-nino .letrero-tabla { cursor: default; }
 .puerta:active { opacity: .6; }
 .puerta .ajuste-texto small { overflow-wrap: anywhere; }
 .puerta.peligro b { color: #b3261e; }
+/* Actualizar y Ayuda: dos botones juntos arriba de los Ajustes */
+.atajos { display: flex; gap: 10px; margin-bottom: 14px; }
+.atajo { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 12px 10px; border-radius: 14px; text-align: left; font: inherit; color: #fff; background: linear-gradient(#4f9a45, #2f6e2a); box-shadow: 0 3px 0 #1d4a1a, 0 5px 10px rgba(0,0,0,.25); }
+.atajo:active { transform: translateY(2px); box-shadow: 0 1px 0 #1d4a1a; }
+.atajo .ajuste-texto { flex: 1 1 0; }
+.atajo .ajuste-texto b { color: #fff; }
+.atajo .ajuste-texto small { color: rgba(255,255,255,.92); }
+.atajo.hay { background: linear-gradient(#e08a2e, #b8620f); box-shadow: 0 3px 0 #7d400a, 0 5px 10px rgba(0,0,0,.25); }
 .ajuste.sub output { flex: 0 0 46px; text-align: right; font-size: 14px; font-weight: bold; color: #5b4326; }
 #dialogo .ajuste { border-bottom: 0; padding: 10px 0 2px; }
 #dialogo .ajuste.sub { padding: 0 0 8px; }
+
+/* ---------------------------------------------------------
+   AMIGOS
+   --------------------------------------------------------- */
+#amigos { inset: 0; animation: subir .3s ease; }
+#amigosLista { flex: 1; overflow-y: auto; touch-action: pan-y; padding: 12px calc(16px + var(--sa-r, 0px)) calc(28px + var(--sa-b, 0px)) calc(16px + var(--sa-l, 0px)); }
+#amigosLista > * { max-width: 560px; margin-left: auto; margin-right: auto; }
+#amigosLista h3 { margin: 22px auto 8px; font-family: Georgia, serif; font-size: 18px; color: #2f5f2f; }
+#amigosLista > p { font-size: 15px; line-height: 1.45; }
+#amigosLista > .btn-grande { display: block; width: 100%; }
+.amigo-id { padding: 16px; border-radius: 16px; background: rgba(255, 253, 246, .8); box-shadow: 0 1px 3px rgba(80,50,20,.22); text-align: center; }
+.amigo-id small { display: block; font-size: 13.5px; color: #7a6248; }
+.amigo-id > b { display: block; margin: 4px 0 12px; font: bold clamp(22px, 7.4vw, 30px)/1.2 Consolas, Menlo, "Roboto Mono", monospace; letter-spacing: .02em; white-space: nowrap; user-select: text; -webkit-user-select: text; }
+.amigo-id .btn-grande { width: 100%; }
+#amigosLista .amigo-id h3 { margin: 8px 0 2px; font-size: 22px; overflow-wrap: anywhere; }
+#amigoForma { margin-top: 20px; }
+#amigoForma label { display: block; margin-bottom: 6px; font-weight: bold; font-size: 15px; }
+.amigo-fila { display: flex; gap: 8px; }
+.amigo-fila input { flex: 1; min-width: 0; padding: 12px; border: 2px solid rgba(80,50,20,.25); border-radius: 12px; background: #fffaf0; color: #33210f; font-size: 17px; }
+.amigo-fila .btn-grande { flex: none; margin: 0; }
+#amigoError { min-height: 20px; margin: 8px 2px 0; font-size: 14.5px; line-height: 1.4; color: #a32018; }
+.amigo { display: flex; align-items: center; gap: 12px; padding: 11px 0; }
+.amigo-cara { flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: #2f6e2a; color: #fff; font: bold 20px Georgia, serif; }
+.amigo-cara.grande { width: 66px; height: 66px; margin: 0 auto; font-size: 32px; }
+.amigo-texto { flex: 1; min-width: 0; text-align: left; }
+.amigo-texto b { display: block; font-size: 16.5px; overflow-wrap: anywhere; }
+.amigo-texto small { display: block; margin-top: 2px; font-size: 13px; color: #7a6248; overflow-wrap: anywhere; }
+.amigo .registro-enlace { margin: 0; padding: 12px 6px; }
+.amigo-puerta { display: block; width: 100%; border-bottom: 1px solid rgba(80,50,20,.14); color: inherit; font: inherit; }
+.amigo-puerta svg { flex: none; width: 20px; height: 20px; stroke-width: 2.6; color: #a58b66; }
+.amigo-pide { margin-bottom: 14px; padding: 6px 14px 14px; border-radius: 16px; background: #fff4d2; box-shadow: 0 0 0 2px #e0a526; }
+.amigo-numero { padding: 14px; border-radius: 14px; background: rgba(255, 253, 246, .8); text-align: center; font: bold 21px/1.6 Consolas, Menlo, "Roboto Mono", monospace !important; word-spacing: 6px; }
+.amigo-nota { margin-top: 24px; font-size: 13.5px !important; color: #7a6248; }
+#btnAjustes.con-aviso::after { content: ''; position: absolute; top: -3px; right: -3px; width: 15px; height: 15px; border-radius: 50%; background: #e0352b; border: 2px solid #fff; box-sizing: border-box; }
+
+/* El correo, en rojo o en verde, y el código que lo comprueba */
+#registroForma input.mal, #registroForma input.mal:focus { border-color: #c62b20; background-color: #fff0ed; }
+#registroForma input.bien, #registroForma input.bien:focus { border-color: #3f8f36; background-color: #f1faee; }
+#registroCorreoAviso { min-height: 0; margin: 6px 2px 0; text-align: left; font-size: 13.5px; font-weight: bold; line-height: 1.4; color: #8a4b12; overflow-wrap: anywhere; }
+#registroCorreoAviso.mal { color: #b3261e; }
+#registroCorreoAviso.bien { color: #2f6e2a; }
+#registroCorreoAviso button { padding: 6px 0; font-size: 14px; overflow-wrap: anywhere; text-align: left; }
+#codigo { box-sizing: border-box; width: 100%; padding: 12px; border: 2px solid rgba(80,50,20,.3); border-radius: 12px; background: #fffaf0; color: #33210f; font: bold 30px/1.2 Consolas, Menlo, "Roboto Mono", monospace; letter-spacing: .28em; text-align: center; text-indent: .28em; }
+#codigo:focus { outline: none; border-color: #4f9a45; }
+#codigo::placeholder { color: rgba(80,50,20,.22); }
+#permisoTarjeta #codigoError { min-height: 20px; margin: 8px 0; font-size: 14px; font-weight: bold; color: #b3261e; }
+#permisoTarjeta p b { overflow-wrap: anywhere; }
+#permisoTarjeta small { display: block; margin-top: 12px; font-size: 13px; line-height: 1.4; color: #6b543a; }
+
+/* Mandar un libro a un amigo */
+.envio-portada { flex: none; width: 46px; height: 60px; border-radius: 3px 6px 6px 3px; object-fit: cover; background: #d8c9a8; box-shadow: 0 2px 5px rgba(0,0,0,.35); }
+.envio-lista { max-height: 46vh; overflow-y: auto; margin-bottom: 10px; padding: 0 2px 6px; }
+.envio-lista .btn-grande { overflow-wrap: anywhere; }
+#dialogo > .btn-grande { width: 100%; }
+.amigo-id [data-libro] { margin-top: 14px; }

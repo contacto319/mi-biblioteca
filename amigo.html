@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Te invitaron a Mi Biblioteca</title>
+<meta property="og:title" content="Te invitaron a Mi Biblioteca">
+<meta property="og:description" content="Una librera para leer tus libros como si fueran de papel, y pasarlos entre amigos.">
+<meta property="og:image" content="https://contacto319.github.io/mi-biblioteca/iconos/icono-512.png">
+<link rel="icon" type="image/png" href="iconos/icono-192.png">
+<!-- La ID viene después del # del enlace: el navegador no se la manda a nadie, solo la lee esta página. -->
+<style>
+  body { margin: 0; background: #efe5cf; color: #33210f; font: 17px/1.5 Georgia, "Noto Serif", serif; }
+  main { max-width: 480px; margin: 0 auto; padding: 28px 20px 40px; background: #fbf5e7; min-height: 100vh; box-sizing: border-box; }
+  header { text-align: center; }
+  header img { width: 84px; height: 84px; border-radius: 20px; box-shadow: 0 4px 12px rgba(0,0,0,.3); }
+  h1 { margin: 14px 0 4px; font-size: 25px; line-height: 1.25; color: #2f5f2f; }
+  h2 { margin: 26px 0 8px; font-size: 19px; color: #2f5f2f; }
+  p { margin: 6px 0 10px; }
+  .boton, button { display: block; width: 100%; box-sizing: border-box; margin: 10px 0; padding: 16px; border: 0; border-radius: 14px; background: #2f6e2a; color: #fff; font: bold 18px Georgia, serif; text-align: center; text-decoration: none; cursor: pointer; }
+  .boton.claro, button { background: #e4d9bf; color: #33210f; }
+  .id { padding: 14px; border-radius: 14px; background: #fff; text-align: center; box-shadow: 0 1px 3px rgba(80,50,20,.25); }
+  .id b { display: block; font: bold clamp(21px, 6.6vw, 28px) Consolas, Menlo, monospace; white-space: nowrap; }
+  small { color: #6b543a; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header><img src="iconos/icono-192.png" alt=""><h1 data-t="Te invitaron a Mi Biblioteca">Te invitaron a Mi Biblioteca</h1>
+    <p data-t="Una librera para leer tus libros como si fueran de papel, y pasarlos entre amigos.">Una librera para leer tus libros como si fueran de papel, y pasarlos entre amigos.</p></header>
+
+  <p id="mal" hidden data-t="A este enlace le falta la ID. Pide a tu amigo que te lo mande otra vez.">A este enlace le falta la ID. Pide a tu amigo que te lo mande otra vez.</p>
+
+  <section id="android" hidden>
+    <h2 data-t="Si ya tienes la app">Si ya tienes la app</h2>
+    <a id="abrir" class="boton" data-t="Agregar a mi amigo">Agregar a mi amigo</a>
+    <h2 data-t="Si todavía no la tienes">Si todavía no la tienes</h2>
+    <p data-t="Descárgala, instálala y vuelve a tocar el botón de arriba.">Descárgala, instálala y vuelve a tocar el botón de arriba.</p>
+    <a class="boton claro" href="https://github.com/contacto319/biblioteca-oscar/releases/latest/download/Mi_Biblioteca.apk" data-t="Descargar para Android">Descargar para Android</a>
+  </section>
+
+  <section id="apple" hidden>
+    <h2 data-t="Si ya tienes la app">Si ya tienes la app</h2>
+    <p data-t="Copia la ID de abajo. Abre Mi Biblioteca desde su ícono, entra en Ajustes, toca Amigos y pégala.">Copia la ID de abajo. Abre Mi Biblioteca desde su ícono, entra en Ajustes, toca Amigos y pégala.</p>
+    <h2 data-t="Si todavía no la tienes">Si todavía no la tienes</h2>
+    <p data-t="Ábrela en Safari, toca compartir y elige «Agregar a Inicio». Después haz lo de arriba.">Ábrela en Safari, toca compartir y elige «Agregar a Inicio». Después haz lo de arriba.</p>
+    <a class="boton claro" href="./" data-t="Abrir para iPhone y iPad">Abrir para iPhone y iPad</a>
+  </section>
+
+  <section id="codigo" hidden>
+    <h2 data-t="La ID de tu amigo">La ID de tu amigo</h2>
+    <div class="id"><b id="id"></b></div>
+    <button id="copiar" data-t="Copiar la ID">Copiar la ID</button>
+  </section>
+
+  <p><small data-t="Cada persona nueva necesita la aprobación de EducaT-e para usar la app. Tu amigo también tendrá que aceptarte.">Cada persona nueva necesita la aprobación de EducaT-e para usar la app. Tu amigo también tendrá que aceptarte.</small></p>
+</main>
+<script>
+const EN = {
+  'Te invitaron a Mi Biblioteca': 'You were invited to Mi Biblioteca',
+  'Una librera para leer tus libros como si fueran de papel, y pasarlos entre amigos.': 'A bookcase to read your books as if they were made of paper, and pass them between friends.',
+  'A este enlace le falta la ID. Pide a tu amigo que te lo mande otra vez.': 'This link is missing the ID. Ask your friend to send it again.',
+  'Si ya tienes la app': 'If you already have the app',
+  'Agregar a mi amigo': 'Add my friend',
+  'Si todavía no la tienes': "If you don't have it yet",
+  'Descárgala, instálala y vuelve a tocar el botón de arriba.': 'Download it, install it and tap the button above again.',
+  'Descargar para Android': 'Download for Android',
+  'Copia la ID de abajo. Abre Mi Biblioteca desde su ícono, entra en Ajustes, toca Amigos y pégala.': 'Copy the ID below. Open Mi Biblioteca from its icon, go to Settings, tap Friends and paste it.',
+  'Ábrela en Safari, toca compartir y elige «Agregar a Inicio». Después haz lo de arriba.': 'Open it in Safari, tap share and choose “Add to Home Screen”. Then follow the steps above.',
+  'Abrir para iPhone y iPad': 'Open for iPhone and iPad',
+  'La ID de tu amigo': "Your friend's ID",
+  'Copiar la ID': 'Copy the ID',
+  'Cada persona nueva necesita la aprobación de EducaT-e para usar la app. Tu amigo también tendrá que aceptarte.': 'Every new person needs approval from EducaT-e to use the app. Your friend also has to accept you.',
+  'Copiada ✓': 'Copied ✓', 'Mantén el dedo sobre la ID para copiarla': 'Hold your finger on the ID to copy it',
+};
+const ingles = !/^es/i.test(navigator.language || 'es'), T = t => (ingles && EN[t]) || t, $ = i => document.getElementById(i);
+if (ingles) { document.documentElement.lang = 'en'; document.title = T('Te invitaron a Mi Biblioteca'); }
+document.querySelectorAll('[data-t]').forEach(e => { e.textContent = T(e.dataset.t); });
+function poner() {
+  const limpia = location.hash.replace(/[^0-9A-Za-z]/g, '').toUpperCase().replace(/O/g, '0').replace(/[IL]/g, '1');
+  const id = /^[0-9A-HJKMNP-TV-Z]{12}$/.test(limpia) ? limpia.replace(/(.{4})(?=.)/g, '$1-') : '';
+  const ua = navigator.userAgent, apple = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  $('mal').hidden = !!id;
+  $('codigo').hidden = !id;
+  $('apple').hidden = !id || !apple;
+  $('android').hidden = !id || apple;
+  $('id').textContent = id;
+  if (id) $('abrir').href = 'intent://amigo/' + id + '#Intent;scheme=mibiblioteca;end';
+}
+poner();
+addEventListener('hashchange', poner);
+$('copiar').onclick = async () => {
+  try { await navigator.clipboard.writeText($('id').textContent); $('copiar').textContent = T('Copiada ✓'); } catch (e) { $('copiar').textContent = T('Mantén el dedo sobre la ID para copiarla'); }
+};
+</script>
+</body>
+</html>

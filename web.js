@@ -10,7 +10,7 @@
    --------------------------------------------------------- */
 (() => {
 'use strict';
-const CODIGO = 19, VERSION = '1.16';
+const CODIGO = 21, VERSION = '1.17';
 const UA = navigator.userAgent;
 const ES_APPLE = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1); // el iPad dice ser una Mac
 const INSTALADA = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
@@ -492,9 +492,20 @@ async function archivoPara(id, titulo) {
   return new File(partes, nombre + '.pdf', { type: 'application/pdf' });
 }
 const compartirLibro = f => navigator.share({ files: [f] });
+/* La invitación a un amigo. Sin menú de compartir (una computadora), se copia. */
+function compartirTexto(text) {
+  if (navigator.share) navigator.share({ text }).catch(e => { if (e.name !== 'AbortError') Amigos.copiar(text); });
+  else Amigos.copiar(text);
+}
+
+/* La copia que mandó un amigo: si ya hay un libro con ese nombre, quedan los dos. */
+async function recibirLibro(f) {
+  while (importando) await dormir(200);
+  await importar(f, true);
+}
 
 let importando = false;
-async function importar(f) {
+async function importar(f, nuevo) {
   if (importando) return;
   importando = true;
   const avisoDe = (pct, texto) => window.alImportar({ estado: 'copiando', pct, texto });
@@ -518,7 +529,9 @@ async function importar(f) {
       const d = (await doc.getMetadata()).info || {};
       titulo = limpio(d.Title); autor = limpio(d.Author);
     } catch (e) { /* se usa el nombre del archivo */ }
-    const completo = titulo || tituloDesdeNombre(f.name), partes = partirTitulo(completo), id = crearId(completo);
+    const completo = titulo || tituloDesdeNombre(f.name), partes = partirTitulo(completo), base = crearId(completo);
+    let id = base;
+    for (let n = 2; nuevo === true && await leer('info', id); n++) id = base + '-' + n;
 
     lote = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
     for (let i = 0; i * TROZO < f.size; i++) {
@@ -851,8 +864,8 @@ window.Android = {
   web: true,
   libros, guardarEstado, eliminarLibro,
   agregarLibro() { entrada.click(); },
-  agregarDeInternet,
-  puedeCompartir, archivoPara, compartirLibro,
+  agregarDeInternet, recibirLibro,
+  puedeCompartir, archivoPara, compartirLibro, compartirTexto,
   importar, // para las pruebas
   pdfjs, documento,
   ponerImagen, quitarImagen, ponerFondo,

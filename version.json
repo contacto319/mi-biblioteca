@@ -1,5 +1,5 @@
 {
-  "codigo": 19,
-  "version": "1.16",
-  "novedades": "Libreras por tipo de libro, perfiles para cada persona y para los niños, y botón para compartir tus libros. Además, volumen de los efectos y del lector por separado, y Ajustes más ordenados."
+  "codigo": 21,
+  "version": "1.17",
+  "novedades": "Amigos: agrega a otra persona con su ID y mándense copias de libros, cifradas. Botones de Actualizar y Ayuda al abrir los Ajustes, y el registro comprueba tu correo."
 }

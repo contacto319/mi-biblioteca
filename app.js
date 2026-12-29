@@ -243,6 +243,7 @@ const Dialogo = {
   abierto: false,
   abrir(html, alMontar) {
     const d = $('#dialogo');
+    d.onclick = null; // lo que hacían los toques en la ventana anterior no vale para esta
     d.innerHTML = html;
     $('#velo').classList.remove('oculto');
     d.classList.remove('oculto');
@@ -253,6 +254,7 @@ const Dialogo = {
     $('#velo').classList.add('oculto');
     $('#dialogo').classList.add('oculto');
     $('#dialogo').innerHTML = '';
+    $('#dialogo').onclick = null;
     this.abierto = false;
   },
   preguntar(titulo, texto, botones) {
@@ -506,6 +508,7 @@ function menuLibro(l) {
     <div class="menu-libro">
       <button class="btn-grande" data-a="abrir">${T('📖 Abrir el libro')}</button>
       <button class="btn-grande gris" data-a="tipo">${T(Perfiles.hayNinos() ? '🏷️ Tipo y edad' : '🏷️ Tipo de libro')}</button>
+      ${Envios.disponible() ? `<button class="btn-grande gris" data-a="amigo">${T('👫 Mandar a un amigo')}</button>` : ''}
       ${Compartir.disponible() ? `<button class="btn-grande gris" data-a="compartir">${T('📤 Compartir')}</button>` : ''}
       <button class="btn-grande gris" data-a="nombre">${T('✏️ Cambiar el nombre')}</button>
       <button class="btn-grande rojo" data-a="quitar">${T('🗑️ Quitar de la biblioteca')}</button>
@@ -522,6 +525,7 @@ function menuLibro(l) {
       } else if (a === 'nombre') cambiarNombre(l);
       else if (a === 'tipo') Tipos.elegir(l);
       else if (a === 'compartir') Compartir.libro(l);
+      else if (a === 'amigo') Envios.aQuien(l);
       else if (a === 'quitar') {
         const ok = await Dialogo.preguntar(T('¿Quitar este libro?'),
           T('Se borrará <b>{titulo}</b> de este teléfono, junto con sus marcadores. Lo puedes volver a agregar cuando quieras.', { titulo: esc(tituloDe(l)) }),
@@ -2160,6 +2164,7 @@ const Actualizacion = {
       $('#avisoVersionTexto').textContent = T('¡Hay una versión nueva ({v})!', { v: j.version });
       $('#avisoVersion').classList.remove('oculto');
       if (Permiso.abierto()) Permiso.mostrar();
+      if (Ajustes.abierto() && Ajustes.seccion === 'inicio') Ajustes.pintar();
       if (manual) this.ofrecer();
     } else {
       $('#avisoVersion').classList.add('oculto');
@@ -2236,7 +2241,7 @@ const Ajustes = {
     $('#ajVolver').onclick = () => this.ir('inicio');
     // Un toque fuera del panel lo cierra (sin abrir el libro que está detrás).
     document.addEventListener('pointerdown', e => {
-      if (this.abierto() && !e.target.closest('#panelAjustes, #dialogo, #velo')) this.cerrar();
+      if (this.abierto() && !e.target.closest('#panelAjustes, #dialogo, #velo, #ayudaLector')) this.cerrar();
     }, true);
     document.body.classList.toggle('noche', this.noche);
     // En la 1.7 no había mesa de mármol ni de vidrio: a quien ya tenía esa librera se le pone a juego una sola vez.
@@ -2362,7 +2367,7 @@ const Ajustes = {
   SECCIONES: {
     apariencia: ['🎨', 'Apariencia', 'La librera, la mesa y el letrero'],
     general: ['⚙️', 'General', 'Idioma, sonido y lectura'],
-    cuenta: ['👤', 'Ayuda y cuenta', 'Tu registro, la privacidad y la versión'],
+    cuenta: ['👤', 'Cuenta y privacidad', 'Tu registro, tus datos y los términos'],
   },
   seccion: 'inicio',
   ir(cual) {
@@ -2378,9 +2383,14 @@ const Ajustes = {
   contenido: {
     inicio() {
       const nombres = Perfiles.lista.length ? [Perfiles.uno('yo'), ...Perfiles.lista].map(p => p.nombre).join(', ') : '';
-      return `<div class="ajuste-grupo-caja">` +
+      const nueva = Actualizacion.nueva, v = Actualizacion.version().nombre || '';
+      const atajo = (id, ico, titulo, detalle, clase = '') => `<button id="${id}" class="atajo ${clase}"><span class="ajuste-ico">${ico}</span><span class="ajuste-texto"><b>${T(titulo)}</b><small>${detalle}</small></span></button>`;
+      return `<div class="atajos">` +
+        (Actualizacion.activa() ? atajo('ajVersion', '🔄', 'Actualizar', nueva ? T('¡Ya salió la {v}!', { v: esc(nueva.version) }) : T('Versión {v}', { v: esc(v) }), nueva ? 'hay' : '') : '') + // en Google Play actualiza la tienda
+        atajo('ajAyuda', '❓', 'Ayuda', T('Cómo se usa')) + `</div><div class="ajuste-grupo-caja">` +
         this.fila('🌙', 'Luz de noche', 'Hojas más cálidas para leer de noche', this.interruptor('ajNoche', this.noche)) +
         this.puerta('ajPerfiles', '👥', 'Perfiles', nombres ? esc(nombres) : 'Uno para cada persona, también para niños') +
+        (Cifrado.hay() ? this.puerta('ajAmigos', '👫', 'Amigos', Amigos.porResponder() ? '🔴 Tienes una solicitud' : 'Conéctate con otras personas por su ID') : '') +
         this.puerta('ajOrdenar', '🏷️', 'Ordenar mis libros', Perfiles.hayNinos() ? 'El tipo de cada libro y cuáles pueden ver los niños' : 'El tipo de cada libro arma su propia librera') +
         `</div><div class="ajuste-grupo-caja">` +
         Object.keys(this.SECCIONES).map(s => this.puerta('ajSec-' + s, ...this.SECCIONES[s])).join('') + `</div>`;
@@ -2404,8 +2414,7 @@ const Ajustes = {
     },
     cuenta() {
       const v = Actualizacion.version(), reg = Registro.datos(), version = T('Versión {v}', { v: esc(v.nombre || '') });
-      return `<div class="ajuste-grupo-caja">` + this.puerta('ajAyuda', '❓', 'Ayuda para leer', 'Volver a ver cómo se usa el libro') +
-        (Actualizacion.activa() ? this.puerta('ajVersion', 'ℹ️', 'Buscar una versión nueva', version) : this.fila('ℹ️', 'Versión de la app', version, '')) +
+      return `<div class="ajuste-grupo-caja">` + (Actualizacion.activa() ? '' : this.fila('ℹ️', 'Versión de la app', version, '')) +
         this.puerta('ajRegistro', '👤', 'Tu registro', reg && reg.correo ? esc(reg.correo) : 'Sin correo') +
         (Perfiles.hayNinos() ? this.puerta('ajClave', '🔑', 'Clave de adultos', 'Se pide para salir de un perfil de niños') : '') +
         `</div><div class="ajuste-grupo-caja">` + this.puerta('ajPrivacidad', '🔒', 'Privacidad', 'Qué datos se guardan y para qué') +
@@ -2442,17 +2451,15 @@ const Ajustes = {
     interruptor('ajVibrar', 'vibrar', 'vibrar', () => Puente.vibrar(25));
     al('ajCompleta', () => { Pantalla.alternar(); this.pintar(); });
     al('ajOrdenar', () => { this.cerrar(); Ordenar.abrir(); });
+    al('ajAmigos', () => { this.cerrar(); Amigos.abrir(); });
     al('ajPerfiles', () => { this.cerrar(); Perfiles.abrir(); });
     al('ajClave', () => Perfiles.crearClave());
     al('ajRegistro', () => { this.cerrar(); Registro.abrir(true); });
     al('ajPrivacidad', () => Privacidad.abrir());
     al('ajTerminos', () => Terminos.abrir());
     al('ajBorrar', () => Privacidad.borrar());
-    al('ajVersion', () => Actualizacion.buscar(true)); // en Google Play actualiza la tienda
-    al('ajAyuda', () => {
-      localStorage.setItem('ayudaVista', '');
-      avisar(T('La ayuda saldrá cuando abras un libro.'));
-    });
+    al('ajVersion', () => Actualizacion.buscar(true));
+    al('ajAyuda', () => $('#ayudaLector').classList.remove('oculto'));
     al('ajVoz', () => { if (Audiolibro.disponible()) Android.vozAjustes(); else avisar(T('El audiolibro funciona en el teléfono.')); });
     al('ajCreditos', () => Dialogo.preguntar(T('Créditos del diccionario'),
       T('Los significados vienen del <b>Wikcionario</b> (es.wiktionary.org y en.wiktionary.org, por medio de kaikki.org) y las palabras más usadas, de <b>FrequencyWords</b>, de Hermit Dave. Están resumidos y adaptados, con licencia <b>CC BY-SA 4.0</b> (creativecommons.org/licenses/by-sa/4.0).<br><br>La pronunciación del inglés viene del <b>CMU Pronouncing Dictionary</b>, © 1993-2015 Carnegie Mellon University.'),
@@ -2472,9 +2479,10 @@ window.atras = function () {
   if (!$('#panelMarcadores').classList.contains('oculto')) { PanelMarcadores.cerrar(); return true; }
   if (!$('#ayudaLector').classList.contains('oculto')) { cerrarAyuda(); return true; }
   if (Privacidad.abierta()) { Privacidad.cerrar(); return true; }
-  if (Terminos.abierto()) { if (Terminos.obliga()) return false; Terminos.cerrar(); return true; }
+  if (Terminos.abierto()) return Terminos.atras();
   if (Ajustes.abierto()) { Ajustes.atras(); return true; }
   if (Galeria.abierta()) { Galeria.cerrar(); return true; }
+  if (Amigos.abierto()) { Amigos.atras(); return true; }
   if (Registro.abierto()) return Registro.atras();
   if (Permiso.abierto()) return false;
   if (Ordenar.abierto()) { Ordenar.cerrar(); return true; }
@@ -2486,6 +2494,7 @@ window.atras = function () {
 };
 
 window.alImportar = async function (info) {
+  Envios.importado(info);
   const caja = $('#importando');
   if (info.estado === 'copiando') {
     caja.classList.remove('oculto');
@@ -2550,6 +2559,7 @@ async function iniciar() {
   Registro.iniciar();
   Permiso.iniciar();
   Terminos.iniciar();
+  Amigos.iniciar();
 
   // Mientras hay una ventana encima, el libro no debe recibir los movimientos del dedo.
   for (const tipo of ['touchmove', 'touchend', 'mousemove', 'mouseup']) {

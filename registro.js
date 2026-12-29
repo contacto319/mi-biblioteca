@@ -49,7 +49,7 @@ const Registro = {
       ${WEB ? '' : `<button class="btn-registro" data-via="google"><span>👤</span>${T('Usar mi cuenta de Google')}</button>`}
       <button class="btn-registro" data-via="correo"><span>✉️</span>${T('Escribir mi correo')}</button>
       ${this.cancelable ? `<button class="registro-enlace" data-cancelar>${T('Cancelar')}</button>` : ''}
-      <small>🔒 ${T('Para darte permiso se envían a EducaT-e tu nombre, tu correo y el tipo de aparato. Tus libros nunca se envían. Si eres menor de edad, que lo haga tu mamá o tu papá.')} <button class="enlace-chico" data-privacidad>${T('Leer la política de privacidad')}</button></small>`;
+      <small>🔒 ${T('Para darte permiso se envían a EducaT-e tu nombre, tu correo y el tipo de aparato. Tus libros no se envían, salvo los que tú le mandes a un amigo, y esos van cerrados: nadie más los puede abrir. Si eres menor de edad, que lo haga tu mamá o tu papá.')} <button class="enlace-chico" data-privacidad>${T('Leer la política de privacidad')}</button></small>`;
     $('[data-privacidad]', c).onclick = () => Privacidad.abrir();
     $$('[data-via]', c).forEach(b => { b.onclick = () => this.usar(b.dataset.via); });
     const x = $('[data-cancelar]', c);
@@ -86,11 +86,11 @@ const Registro = {
       ${this.via === 'google' ? `<p class="registro-cuenta">✓ ${esc(this.correo)}</p>` : ''}
       <form id="registroForma" novalidate>
         ${this.via === 'correo' ? `<label for="registroCorreo">${T('Tu correo')}</label>
-          <input id="registroCorreo" type="email" inputmode="email" autocomplete="email" autocapitalize="off" maxlength="80" placeholder="${T('nombre@correo.com')}" value="${esc(this.correo)}">` : ''}
+          <input id="registroCorreo" type="email" inputmode="email" autocomplete="email" autocapitalize="off" maxlength="80" placeholder="${T('nombre@correo.com')}" value="${esc(this.correo)}" aria-describedby="registroCorreoAviso"><div id="registroCorreoAviso" role="status"></div>` : ''}
         <label for="registroNombre">${T('Tu nombre')}</label>
         <input id="registroNombre" type="text" autocomplete="given-name" autocapitalize="words" maxlength="20" value="${esc(nombre)}">
         ${acepto ? '' : `<label class="registro-permiso"><input id="registroTerminos" type="checkbox"><span>${T('Soy mayor de edad y acepto los términos y condiciones.')}
-          <i><button type="button" class="enlace-chico" data-terminos>${T('Leer los términos')}</button></i></span></label>`}
+          <i><button type="button" class="enlace-chico" data-terminos>${T('Leer los términos (opcional)')}</button></i></span></label>`}
         <label class="registro-permiso"><input id="registroPermiso" type="checkbox"${this.acepto() ? ' checked' : ''}>
           <span>${T('Acepto que <b>EducaT-e</b> guarde mi nombre y mi correo para avisarme de libros y novedades.')}
           <i>${T('Es opcional: el permiso para usar la app no depende de esto.')}</i></span></label>
@@ -107,11 +107,17 @@ const Registro = {
     $('#registroForma', c).addEventListener('input', () => { $('#registroError').textContent = ''; });
     $('[data-volver]', c).onclick = () => this.elegir();
     if (!acepto) $('[data-terminos]', c).onclick = e => { e.preventDefault(); Terminos.abrir(); };
-    $('#registroForma', c).onsubmit = e => {
+    if (correo) this.vigilar(correo);
+    $('#registroForma', c).onsubmit = async e => {
       e.preventDefault();
+      if (this.revisando) return;
       if (correo) {
+        this.revisando = true;
+        const r = await this.revisarCorreo(correo);
+        this.revisando = false;
+        if (this.paso !== 'nombre' || !correo.isConnected) return; // se fue de esta pantalla mientras se revisaba
+        if (r.bien === false) { this.falta(correo, 'Corrige el correo para seguir.'); return; }
         this.correo = correo.value.trim();
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(this.correo)) { this.falta(correo, 'Revisa el correo: le falta algo.'); return; }
       }
       if (!campo.value.trim()) { this.falta(campo, 'Escribe tu nombre para ponerlo en el letrero.'); return; }
       if (!acepto) {
@@ -122,6 +128,35 @@ const Registro = {
       this.guardar(campo.value, !!permiso && permiso.checked);
     };
   },
+  /* El correo se pone rojo o verde solo, un momento después de dejar de escribir. */
+  vigilar(correo) {
+    let reloj;
+    const limpiar = () => { correo.classList.remove('mal', 'bien'); $('#registroCorreoAviso').innerHTML = ''; };
+    correo.addEventListener('input', () => {
+      clearTimeout(reloj);
+      limpiar();
+      if (/@[^\s@]+\.[^\s@]{2,}/.test(correo.value)) reloj = setTimeout(() => this.revisarCorreo(correo), 700);
+    });
+    correo.addEventListener('blur', () => { clearTimeout(reloj); if (correo.value.trim()) this.revisarCorreo(correo); });
+    if (correo.value) this.revisarCorreo(correo);
+  },
+  async revisarCorreo(correo) {
+    const texto = correo.value, r = await Correo.revisar(texto), caja = $('#registroCorreoAviso');
+    if (!caja || correo.value !== texto) return r; // siguió escribiendo
+    correo.classList.toggle('mal', r.bien === false);
+    correo.classList.toggle('bien', r.bien === true && !r.dudoso);
+    correo.setAttribute('aria-invalid', r.bien === false);
+    caja.className = r.bien === false ? 'mal' : r.dudoso ? '' : 'bien';
+    const html = (r.texto ? (r.bien === false ? '✗ ' : '✓ ') + esc(r.texto) : '') +
+      (r.cambio ? ` <button type="button" class="enlace-chico">${T('¿Quisiste escribir {correo}?', { correo: esc(r.cambio) })}</button>` : '');
+    if (caja.dataset.html === html && caja.innerHTML) return r; // si se volviera a pintar al tocar la sugerencia, el toque se perdería
+    caja.innerHTML = html;
+    caja.dataset.html = html;
+    const b = $('button', caja);
+    if (b) b.onclick = () => { correo.value = r.cambio; $('#registroError').textContent = ''; this.revisarCorreo(correo); };
+    return r;
+  },
+  revisando: false,
   falta(campo, texto) {
     $('#registroError').textContent = T(texto);
     campo.focus();

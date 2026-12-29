@@ -32,7 +32,7 @@ const Perfiles = {
     this.aplicar();
   },
   uno(id = this.actual) {
-    if (id === 'yo') return { id: 'yo', nombre: Ajustes.nombre || T('Yo'), cara: this.cara };
+    if (id === 'yo') return { id: 'yo', nombre: Ajustes.nombre || T('Adulto'), cara: this.cara };
     return this.lista.find(p => p.id === id) || null;
   },
   esNino: p => !!p && typeof p.edad === 'number',
@@ -71,11 +71,12 @@ const Perfiles = {
     Biblioteca.pintar();
     Sonido.tocar('abrir', 0.6);
     Tipos.preguntarPendiente();
+    if (!Amigos.invitado()) Amigos.mirar(180);
   },
   /* Vuelve a preguntar quién va a leer. */
   async soltar() {
     if (Lector.l) await cerrarLibro(true);
-    Dialogo.cerrar(); Ordenar.cerrar(); Galeria.cerrar(); Ajustes.cerrar();
+    Dialogo.cerrar(); Amigos.cerrar(true); Ordenar.cerrar(); Galeria.cerrar(); Ajustes.cerrar();
     this.actual = null;
     this.aplicar();
     Biblioteca.pintar();
@@ -104,7 +105,7 @@ const Perfiles = {
     c.innerHTML = `<h2>${T(this.editando ? '¿Cuál quieres cambiar?' : this.lista.length ? '¿Quién va a leer?' : 'Perfiles')}</h2>
       ${this.lista.length ? '' : `<p>${T('Crea un perfil para cada persona. En los perfiles para niños solo salen los libros que tú elijas para su edad.')}</p>`}
       <div class="perfiles-rejilla">${todos.map(p => `<button data-perfil="${esc(p.id)}"${p.id === this.actual ? ' aria-current="true"' : ''}><span>${esc(p.cara)}</span><b>${esc(p.nombre)}</b>
-        <small>${this.editando ? '✏️ ' + T('Cambiar') : this.esNino(p) ? T('{n} años', { n: p.edad }) : (candado ? '🔒 ' : '') + T('Adulto')}</small></button>`).join('')}
+        <small>${this.editando ? '✏️ ' + T('Cambiar') : this.esNino(p) ? T('{n} años', { n: p.edad }) : (candado ? '🔒 ' : '') + (p.nombre === T('Adulto') ? '&nbsp;' : T('Adulto'))}</small></button>`).join('')}
         ${this.editando ? '' : `<button data-nuevo><span>＋</span><b>${T('Agregar')}</b><small>${T('Perfil nuevo')}</small></button>`}</div>
       ${this.editando ? `<button class="btn-grande" data-listo>${T('Listo')}</button>` : `<button class="registro-enlace" data-editar>${T('Cambiar o quitar perfiles')}</button>`}
       ${!this.editando && this.actual ? `<button class="registro-enlace" data-cerrar-perfiles>${T('Volver a la biblioteca')}</button>` : ''}`;
