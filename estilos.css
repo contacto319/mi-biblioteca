@@ -172,7 +172,7 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
 .libro-flip { position: absolute !important; inset: 0; }
 .una-capa { will-change: transform; }
 .una-capa .stf__item.--soft { transform-style: flat; }
-body.leyendo #biblioteca { visibility: hidden; }
+body.libro-abierto #biblioteca { visibility: hidden; }
 .stf__parent { touch-action: none !important; }
 .stf__wrapper { position: absolute !important; inset: 0; }
 #libroSombra { position: absolute; }

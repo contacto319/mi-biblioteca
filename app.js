@@ -596,7 +596,7 @@ async function abrirLibro(l, el) {
   clon.remove();
   // Mientras se lee, la librera se apaga: sus libros en 3D gastaban más memoria de dibujo que el libro abierto,
   // y en algunos teléfonos no alcanzaba: la hoja parpadeaba al pasarla.
-  document.body.classList.add('leyendo');
+  document.body.classList.add('libro-abierto');
   if (l.estado.nuevo) { l.estado.nuevo = false; Puente.guardarEstado(l); }
   animando = false;
   const sep = l.estado.separador;
@@ -626,7 +626,7 @@ async function cerrarLibro(sinAnimacion) {
   PanelMarcadores.cerrar();
   Dialogo.cerrar();
   $('#ayudaLector').classList.add('oculto');
-  document.body.classList.remove('leyendo');
+  document.body.classList.remove('libro-abierto');
   Biblioteca.pintar();
   const lector = $('#lector');
   if (!sinAnimacion) {

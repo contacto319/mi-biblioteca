@@ -1,5 +1,5 @@
 {
-  "codigo": 26,
-  "version": "1.22",
-  "novedades": "Las hojas ya no parpadean al pasarlas: el libro usa mucha menos memoria del teléfono y se mueve más suave."
+  "codigo": 27,
+  "version": "1.23",
+  "novedades": "Las hojas ya no parpadean al pasarlas y el libro se mueve más suave. También vuelven los botones de voz, lápiz, separador y diccionario, que se escondían en la 1.22."
 }
