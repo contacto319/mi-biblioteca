@@ -374,7 +374,7 @@ const Biblioteca = {
     }
     const nl = this.visibles.length;
     if (!nl) {
-      const av = crear('div', 'aviso-vacio', !adulto ? T('📚 <b>Todavía no hay libros para ti.</b><br>Pídele a una persona adulta que elija cuáles puedes leer.') : WEB ? T('📚 <b>Tu biblioteca todavía está vacía.</b><br>Toca el espacio con el <b>+</b> y elige un libro en PDF. ' +
+      const av = crear('div', 'aviso-vacio', !adulto ? T('📚 <b>Todavía no hay libros para ti.</b><br>Pídele a una persona adulta que elija cuáles puedes leer.') : WEB ? T('📚 <b>Tu biblioteca todavía está vacía.</b><br>Toca el espacio con el <b>+</b> y elige un libro: <b>PDF, EPUB, Kindle, Word, cómics</b> y más. ' +
         'Si te lo enviaron por WhatsApp, primero ábrelo, toca compartir y elige <b>«Guardar en Archivos»</b>. O empieza con los <b>cuentos gratis</b> 🎁.') : T('📚 <b>Tu biblioteca todavía está vacía.</b><br>Cuando te envíen un libro por WhatsApp, tócalo y elige ' +
         '<b>«Guardar en Mi Biblioteca»</b>. También puedes tocar el espacio con el <b>+</b> para buscarlo en el teléfono, o empezar con los <b>cuentos gratis</b> 🎁.'));
       cont.firstChild.insertBefore(av, cont.firstChild.children[adulto ? 1 : 0] || null);
@@ -2444,7 +2444,7 @@ const Ajustes = {
         (Perfiles.hayNinos() ? this.puerta('ajClave', '🔑', 'Clave de adultos', 'Se pide para salir de un perfil de niños') : '') +
         `</div><div class="ajuste-grupo-caja">` + this.puerta('ajPrivacidad', '🔒', 'Privacidad', 'Qué datos se guardan y para qué') +
         this.puerta('ajTerminos', '📜', 'Términos y condiciones', 'Lo que aceptas al usar la app') +
-        this.puerta('ajCreditos', '🔤', 'Créditos del diccionario', 'De dónde salen las palabras') +
+        this.puerta('ajCreditos', '🔤', 'Créditos', 'Diccionario, letras y piezas libres que usa la app') +
         `</div><div class="ajuste-grupo-caja">` + this.puerta('ajBorrar', '🗑️', 'Borrar mi cuenta y mis datos', 'Tus libros se quedan en este aparato', 'peligro') + `</div>`;
     },
   },
@@ -2487,8 +2487,8 @@ const Ajustes = {
     al('ajInvitar', () => Amigos.invitar());
     al('ajAyuda', () => $('#ayudaLector').classList.remove('oculto'));
     al('ajVoz', () => { if (Audiolibro.disponible()) Android.vozAjustes(); else avisar(T('El audiolibro funciona en el teléfono.')); });
-    al('ajCreditos', () => Dialogo.preguntar(T('Créditos del diccionario'),
-      T('Los significados vienen del <b>Wikcionario</b> (es.wiktionary.org y en.wiktionary.org, por medio de kaikki.org) y las palabras más usadas, de <b>FrequencyWords</b>, de Hermit Dave. Están resumidos y adaptados, con licencia <b>CC BY-SA 4.0</b> (creativecommons.org/licenses/by-sa/4.0).<br><br>La pronunciación del inglés viene del <b>CMU Pronouncing Dictionary</b>, © 1993-2015 Carnegie Mellon University.'),
+    al('ajCreditos', () => Dialogo.preguntar(T('Créditos'),
+      T('Los significados del diccionario vienen del <b>Wikcionario</b> (es.wiktionary.org y en.wiktionary.org, por medio de kaikki.org) y las palabras más usadas, de <b>FrequencyWords</b>, de Hermit Dave. Están resumidos y adaptados, con licencia <b>CC BY-SA 4.0</b> (creativecommons.org/licenses/by-sa/4.0).<br><br>La pronunciación del inglés viene del <b>CMU Pronouncing Dictionary</b>, © 1993-2015 Carnegie Mellon University.<br><br>Para abrir otros formatos se usan <b>foliate-js</b> (© John Factotum), <b>fflate</b> (© Arjun Barrett), <b>libarchive.js</b> y <b>libarchive</b> (© Tim Kientzle y otros), y las letras <b>Literata</b> y <b>Cousine</b> (SIL OFL 1.1). Las hojas pasan con <b>StPageFlip</b> y los PDF se leen con <b>pdf.js</b>.'),
       [{ texto: T('Listo'), valor: true }]));
   },
 };
@@ -2520,6 +2520,7 @@ window.atras = function () {
 };
 
 window.alImportar = async function (info) {
+  if (info.estado === 'convertir') { Formatos.deAndroid(info); return; } // no es un PDF: primero se arman sus hojas
   Envios.importado(info);
   const caja = $('#importando');
   if (info.estado === 'copiando') {

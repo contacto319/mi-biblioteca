@@ -399,7 +399,7 @@ function armarTexto(items, vp, Util) {
   const piezas = [];
   let ant = null;
   for (const c of crudos) {
-    if (!c.s.trim()) { if (ant && c.eol) ant.eol = true; continue; }
+    if (!c.s.trim()) { if (ant) { if (c.eol) ant.eol = true; if (c.s) ant.esp = true; } continue; }
     if (!sirve(c)) continue;
     // Letras repetidas una encima de otra (efecto de sombra o 3D): se cuentan una sola vez.
     if (ant && c.s === ant.s && Math.abs(c.x - ant.x) < W * 0.02 && Math.abs(c.base - ant.base) < H * 0.02) continue;
@@ -411,7 +411,7 @@ function armarTexto(items, vp, Util) {
         const bloque = salto > Math.max(c.alto, ant.alto) * 1.75 || salto < -ant.alto || cambioLetra;
         if (/-$/.test(texto) && !bloque && /^[a-záéíóúñü]/.test(c.s)) texto = texto.slice(0, -1);
         else texto += bloque ? '\n' : ' ';
-      } else if (!/\s$/.test(texto) && !/^\s/.test(c.s) && c.x - (ant.x + ant.ancho) > c.alto * 0.22) {
+      } else if (!/\s$/.test(texto) && !/^\s/.test(c.s) && c.x - (ant.x + ant.ancho) > c.alto * (ant.esp ? 0.08 : 0.22)) { // si el libro trae el espacio escrito, basta una separación pequeña
         texto += ' ';
       }
     }

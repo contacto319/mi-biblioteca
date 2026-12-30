@@ -38,12 +38,29 @@ const EN = {
   'Nombre original': 'Original name',
   'Guardar': 'Save',
   'Guardando el libro…': 'Saving the book…',
+  'Preparando las hojas del libro…': 'Getting the book’s pages ready…',
+  'no pude abrir ese archivo; quizá está dañado': 'I couldn’t open that file; it may be damaged',
+  'está protegido por la tienda donde se compró y solo abre en su propia app': 'it is protected by the store where it was bought and only opens in its own app',
+  'ese tipo de archivo no es un libro que se pueda leer': 'that kind of file is not a book I can read',
+  'el archivo está dañado o incompleto': 'the file is damaged or incomplete',
+  'ese archivo tiene contraseña': 'that file has a password',
+  'no encontré nada que leer en ese archivo': 'I found nothing to read in that file',
+  'trae una pieza demasiado grande': 'it has a piece that is too big',
+  'usa una compresión que no conozco': 'it uses a compression I don’t know',
+  'es demasiado grande para abrirlo en este aparato': 'it is too big to open on this device',
+  'el archivo está vacío': 'the file is empty',
+  'los archivos DjVu no se pueden leer aquí; busca el mismo libro en PDF o EPUB': 'DjVu files can’t be read here; look for the same book in PDF or EPUB',
+  'es un formato muy viejo; busca el mismo libro en PDF o EPUB': 'it is a very old format; look for the same book in PDF or EPUB',
+  'no es el libro, es solo el permiso para descargarlo': 'it is not the book, only the permission to download it',
+  'no pude abrir los dibujos de ese archivo': 'I couldn’t open the pictures in that file',
+  'Se pueden agregar libros en <b>PDF, EPUB, Kindle</b> (MOBI y AZW3), <b>Word, cómics</b> (CBZ y CBR), texto y más.': 'You can add books in <b>PDF, EPUB, Kindle</b> (MOBI and AZW3), <b>Word, comics</b> (CBZ and CBR), text and more.',
   'Preparando las páginas…': 'Getting the pages ready…',
   '📗 Libro actualizado a la nueva versión. Tus marcadores siguen ahí.': '📗 Book updated to the new version. Your bookmarks are still there.',
   '📗 ¡Nuevo libro en tu biblioteca!': '📗 New book in your library!',
   'No se pudo agregar el libro: {m}': "The book couldn't be added: {m}",
   'error desconocido': 'unknown error',
   'error al copiar': 'copy error',
+  'el teléfono no dio permiso para leer ese archivo; prueba con «Agregar libro»': 'the phone did not allow reading that file; try “Add a book”',
   'No se pudo abrir el archivo': "The file couldn't be opened",
   'no hay una app para elegir archivos': 'there is no app to pick files',
 
@@ -346,11 +363,11 @@ const EN = {
   'De manera «{base}».': 'In a “{base}” way.',
   'Muy, muy «{base}».': 'Very, very “{base}”.',
   'Viene de «{base}».': 'It comes from “{base}”.',
-  'Créditos del diccionario': 'Dictionary credits',
-  'De dónde salen las palabras': 'Where the words come from',
+  'Créditos': 'Credits',
+  'Diccionario, letras y piezas libres que usa la app': 'Dictionary, fonts and free components the app uses',
   'Ver': 'View',
-  'Los significados vienen del <b>Wikcionario</b> (es.wiktionary.org y en.wiktionary.org, por medio de kaikki.org) y las palabras más usadas, de <b>FrequencyWords</b>, de Hermit Dave. Están resumidos y adaptados, con licencia <b>CC BY-SA 4.0</b> (creativecommons.org/licenses/by-sa/4.0).<br><br>La pronunciación del inglés viene del <b>CMU Pronouncing Dictionary</b>, © 1993-2015 Carnegie Mellon University.':
-    'Meanings come from <b>Wiktionary</b> (es.wiktionary.org and en.wiktionary.org, through kaikki.org) and the most used words from <b>FrequencyWords</b> by Hermit Dave. They are shortened and adapted, under the <b>CC BY-SA 4.0</b> license (creativecommons.org/licenses/by-sa/4.0).<br><br>English pronunciation comes from the <b>CMU Pronouncing Dictionary</b>, © 1993-2015 Carnegie Mellon University.',
+  'Los significados del diccionario vienen del <b>Wikcionario</b> (es.wiktionary.org y en.wiktionary.org, por medio de kaikki.org) y las palabras más usadas, de <b>FrequencyWords</b>, de Hermit Dave. Están resumidos y adaptados, con licencia <b>CC BY-SA 4.0</b> (creativecommons.org/licenses/by-sa/4.0).<br><br>La pronunciación del inglés viene del <b>CMU Pronouncing Dictionary</b>, © 1993-2015 Carnegie Mellon University.<br><br>Para abrir otros formatos se usan <b>foliate-js</b> (© John Factotum), <b>fflate</b> (© Arjun Barrett), <b>libarchive.js</b> y <b>libarchive</b> (© Tim Kientzle y otros), y las letras <b>Literata</b> y <b>Cousine</b> (SIL OFL 1.1). Las hojas pasan con <b>StPageFlip</b> y los PDF se leen con <b>pdf.js</b>.':
+    'Meanings come from <b>Wiktionary</b> (es.wiktionary.org and en.wiktionary.org, through kaikki.org) and the most used words from <b>FrequencyWords</b> by Hermit Dave. They are shortened and adapted, under the <b>CC BY-SA 4.0</b> license (creativecommons.org/licenses/by-sa/4.0).<br><br>English pronunciation comes from the <b>CMU Pronouncing Dictionary</b>, © 1993-2015 Carnegie Mellon University.<br><br>Other formats are opened with <b>foliate-js</b> (© John Factotum), <b>fflate</b> (© Arjun Barrett), <b>libarchive.js</b> and <b>libarchive</b> (© Tim Kientzle and others), and the <b>Literata</b> and <b>Cousine</b> typefaces (SIL OFL 1.1). Pages turn with <b>StPageFlip</b> and PDFs are read with <b>pdf.js</b>.',
 
   // Cuentos gratis
   'Cuentos gratis': 'Free stories',
@@ -375,8 +392,8 @@ const EN = {
   'no se pudo descargar; revisa el internet': 'it could not be downloaded; check your internet',
 
   // Versión web (iPhone y iPad)
-  '📚 <b>Tu biblioteca todavía está vacía.</b><br>Toca el espacio con el <b>+</b> y elige un libro en PDF. Si te lo enviaron por WhatsApp, primero ábrelo, toca compartir y elige <b>«Guardar en Archivos»</b>. O empieza con los <b>cuentos gratis</b> 🎁.':
-    '📚 <b>Your library is still empty.</b><br>Tap the space with the <b>+</b> and choose a PDF book. If someone sent it on WhatsApp, open it first, tap share and choose <b>“Save to Files”</b>. Or start with the <b>free stories</b> 🎁.',
+  '📚 <b>Tu biblioteca todavía está vacía.</b><br>Toca el espacio con el <b>+</b> y elige un libro: <b>PDF, EPUB, Kindle, Word, cómics</b> y más. Si te lo enviaron por WhatsApp, primero ábrelo, toca compartir y elige <b>«Guardar en Archivos»</b>. O empieza con los <b>cuentos gratis</b> 🎁.':
+    '📚 <b>Your library is still empty.</b><br>Tap the space with the <b>+</b> and choose a book: <b>PDF, EPUB, Kindle, Word, comics</b> and more. If someone sent it on WhatsApp, open it first, tap share and choose <b>“Save to Files”</b>. Or start with the <b>free stories</b> 🎁.',
   'No encontré una voz en este aparato para leer el libro.': "I couldn't find a voice on this device to read the book.",
   'Elige la voz': 'Choose the voice',
   'Toca una para escucharla.': 'Tap one to hear it.',

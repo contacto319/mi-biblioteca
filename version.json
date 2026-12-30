@@ -1,5 +1,5 @@
 {
-  "codigo": 27,
-  "version": "1.23",
-  "novedades": "Las hojas ya no parpadean al pasarlas y el libro se mueve más suave. También vuelven los botones de voz, lápiz, separador y diccionario, que se escondían en la 1.22."
+  "codigo": 28,
+  "version": "1.24",
+  "novedades": "Ahora puedes agregar más tipos de libros: EPUB, Kindle sin protección, Word, FB2, texto y cómics (CBZ y CBR), además de PDF. También se corrigió la voz, que a veces juntaba dos palabras."
 }

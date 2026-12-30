@@ -10,7 +10,7 @@
    --------------------------------------------------------- */
 (() => {
 'use strict';
-const CODIGO = 27, VERSION = '1.23';
+const CODIGO = 28, VERSION = '1.24';
 const UA = navigator.userAgent;
 const ES_APPLE = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1); // el iPad dice ser una Mac
 const INSTALADA = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
@@ -450,7 +450,7 @@ function ponerFondo(el, url) {
    --------------------------------------------------------- */
 const entrada = document.createElement('input');
 entrada.type = 'file';
-entrada.accept = 'application/pdf,.pdf';
+// Sin filtro: el iPhone no conoce los .mobi, .azw3 o .fb2 y los mostraría apagados.
 entrada.hidden = true;
 document.body.appendChild(entrada);
 entrada.onchange = () => {
@@ -522,11 +522,13 @@ let importando = false;
 async function importar(f, nuevo) {
   if (importando) return;
   importando = true;
+  let origen = 'pdf';
   const avisoDe = (pct, texto) => window.alImportar({ estado: 'copiando', pct, texto });
   let tarea = null, lote = null, guardado = false;
   try {
     avisoDe(0, 'Guardando el libro…');
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); // que el aparato no lo borre
+    if (!nuevo) { const hecho = await Formatos.deArchivo(f); if (hecho) { f = hecho; origen = 'convertido'; } } // EPUB, Kindle, Word…
     const m = await pdfjs();
     // ¿Es un PDF que se puede leer?
     let doc, tam;
@@ -545,7 +547,8 @@ async function importar(f, nuevo) {
     } catch (e) { /* se usa el nombre del archivo */ }
     const completo = titulo || tituloDesdeNombre(f.name), partes = partirTitulo(completo), base = crearId(completo);
     let id = base;
-    for (let n = 2; nuevo === true && await leer('info', id); n++) id = base + '-' + n;
+    // Un EPUB no reemplaza al PDF que se llama igual: quedan los dos.
+    for (let n = 2, hay; (hay = await leer('info', id)) && (nuevo === true || (hay.origen || 'pdf') !== origen); n++) id = base + '-' + n;
 
     lote = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
     for (let i = 0; i * TROZO < f.size; i++) {
@@ -562,7 +565,7 @@ async function importar(f, nuevo) {
     const viejo = await leer('info', id), ahora = Date.now();
     const info = {
       id, lote, titulo: partes[0], subtitulo: partes[1], autor, paginas: doc.numPages, ancho: tam.width, alto: tam.height,
-      tamano: f.size, archivo: f.name, agregado: (viejo && viejo.agregado) || ahora, actualizado: ahora,
+      tamano: f.size, archivo: f.name, origen, agregado: (viejo && viejo.agregado) || ahora, actualizado: ahora,
     };
     await tx(['info', 'trozos', 'imagenes'], 'readwrite', t => {
       t.objectStore('info').put(info, id);
@@ -600,7 +603,11 @@ function partirTitulo(t) {
   return [t, ''];
 }
 function crearId(texto) {
-  const t = texto.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  const s = texto.toLowerCase().normalize('NFD').replace(/\p{M}/gu, ''), t = s.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  if (s.replace(/[^\p{L}]|[a-z]/gu, '').length > s.replace(/[^a-z]/g, '').length) { // ruso, árabe, chino… sin esto todos se llamarían igual
+    let h = 0; for (let i = 0; i < s.length; i++) h = (Math.imul(h, 31) + s.charCodeAt(i)) | 0;
+    return 'libro-' + (h >>> 0).toString(16);
+  }
   return t.slice(0, 60).replace(/-+$/, '') || 'libro';
 }
 

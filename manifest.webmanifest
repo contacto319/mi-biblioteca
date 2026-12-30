@@ -8,7 +8,7 @@
   "display": "standalone",
   "background_color": "#2a170b",
   "theme_color": "#2a170b",
-  "description": "Tus libros PDF en una librera, para leerlos como un libro de verdad.",
+  "description": "Tus libros en una librera, para leerlos como un libro de verdad.",
   "icons": [
     {
       "src": "iconos/icono-192.png",

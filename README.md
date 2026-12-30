@@ -1,6 +1,6 @@
 # Mi Biblioteca para iPhone y iPad
 
-Lee tus libros PDF como si fueran de papel. Ábrela en Safari, toca **compartir** y elige **«Agregar a Inicio»**.
+Lee tus libros (PDF, EPUB, Kindle, Word, cómics…) como si fueran de papel. Ábrela en Safari, toca **compartir** y elige **«Agregar a Inicio»**.
 
 Los libros se guardan en tu aparato; no se suben a internet.
 
