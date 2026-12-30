@@ -594,6 +594,9 @@ async function abrirLibro(l, el) {
   lector.classList.remove('entrando');
   await esperar(330);
   clon.remove();
+  // Mientras se lee, la librera se apaga: sus libros en 3D gastaban más memoria de dibujo que el libro abierto,
+  // y en algunos teléfonos no alcanzaba: la hoja parpadeaba al pasarla.
+  document.body.classList.add('leyendo');
   if (l.estado.nuevo) { l.estado.nuevo = false; Puente.guardarEstado(l); }
   animando = false;
   const sep = l.estado.separador;
@@ -623,6 +626,7 @@ async function cerrarLibro(sinAnimacion) {
   PanelMarcadores.cerrar();
   Dialogo.cerrar();
   $('#ayudaLector').classList.add('oculto');
+  document.body.classList.remove('leyendo');
   Biblioteca.pintar();
   const lector = $('#lector');
   if (!sinAnimacion) {
@@ -775,6 +779,7 @@ const Lector = {
       startZIndex: 0, useMouseEvents: true, clickEventForward: true,
     });
     this.pf.loadFromHTML(this.hojas);
+    this.unaSolaCapa(cont);
     this.avisarZona();
     this.pf.on('flip', e => this.alVoltear(e.data));
     this.pf.on('changeState', e => this.alEstado(e.data));
@@ -784,6 +789,25 @@ const Lector = {
     this.decorar();
     conj.offsetWidth; // aplica sin animación
     conj.style.transition = '';
+  },
+  /* En Android todo el libro se dibuja junto, en una sola capa. La librería ponía cada hoja y cada sombra
+     en su propia capa (translate3d): con una pantalla grande y rápida se acababa la memoria de dibujo y el
+     libro desaparecía por un instante. Las tapas duras sí giran en 3D y quedan como estaban. */
+  unaSolaCapa(cont) {
+    if (!NATIVO || WEB) return;
+    cont.classList.add('una-capa');
+    const plano = e => { e.style.transform = e.style.transform.replace(/translate3d\(([^,]+),([^,]+),[^)]*\)/, 'translate($1,$2)'); };
+    const envolver = (cosa, nombre, elemento) => {
+      const molde = cosa && Object.getPrototypeOf(cosa);
+      if (!molde || typeof molde[nombre] !== 'function' || molde[nombre].plano) return;
+      const original = molde[nombre];
+      molde[nombre] = function (...a) { original.apply(this, a); plano(this[elemento]); };
+      molde[nombre].plano = true;
+    };
+    const dibujo = this.pf.getRender();
+    envolver(this.pf.getPageCollection().getPages()[0], 'drawSoft', 'element');
+    envolver(dibujo, 'drawInnerShadow', 'innerShadow');
+    envolver(dibujo, 'drawOuterShadow', 'outerShadow');
   },
   /* Al soltar la hoja a medio pasar: como un libro de verdad, si ya pasó la mitad
      o el dedo iba rápido hacia ese lado, termina de pasar; si no, regresa. */

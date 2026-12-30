@@ -1,5 +1,5 @@
 {
-  "codigo": 25,
-  "version": "1.21",
-  "novedades": "Ya puedes mandarle a un amigo libros de hasta 200 MB: los grandes viajan en partes de 25 MB y se arman solos en el otro aparato. Los dos necesitan esta versión."
+  "codigo": 26,
+  "version": "1.22",
+  "novedades": "Las hojas ya no parpadean al pasarlas: el libro usa mucha menos memoria del teléfono y se mueve más suave."
 }
