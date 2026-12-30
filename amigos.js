@@ -16,7 +16,7 @@ const Amigos = {
     return this.base || (this.base = new Promise((si, no) => {
       const p = indexedDB.open('amigos', 1);
       p.onupgradeneeded = () => p.result.createObjectStore('cosas');
-      p.onsuccess = () => si(p.result);
+      p.onsuccess = () => { p.result.onclose = () => { this.base = null; }; si(p.result); }; // a veces iOS la cierra: se abre otra vez
       p.onerror = () => { this.base = null; no(p.error); };
     }));
   },
@@ -33,6 +33,7 @@ const Amigos = {
     if (this.d) return;
     this.yo = await this.guardado('yo') || null;
     this.d = { lista: [], enviadas: [], recibidas: [], bloqueados: [], vistos: {}, hecho: [], ultimo: 0, publicada: false, libros: [], mandados: [], entregados: [], ...(this.yo && await this.guardado('datos')) };
+    Envios.limpiar();
   },
   /* La primera vez crea las llaves y la ID; después solo comprueba que el servidor la conozca. */
   async preparar() {
@@ -59,6 +60,7 @@ const Amigos = {
     clearInterval(this.reloj);
     try { await this.poner('yo', null); await this.poner('datos', null); } catch (e) { /* nada */ }
     this.yo = this.d = null;
+    Envios.limpiar();
     localStorage.removeItem('invito');
     this.cerrar();
   },
@@ -69,17 +71,17 @@ const Amigos = {
     if (!Cifrado.hay()) return;
     window.alInvitar = id => this.llegoInvitacion(id);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) this.mirar(20); });
-    setInterval(() => { if (!document.hidden) this.mirar(180); }, 30000);
+    setInterval(() => { if (!document.hidden) this.mirar(Envios.enCamino(15) ? 7 : 180); }, 8000);
     setTimeout(() => this.mirar(0), 1500);
   },
-  /* Mira si llegó algo, solo si ya usa Amigos: al abrir la app, al volver a ella y cada 3 minutos. Con la lista abierta, más seguido. */
+  /* Mira si llegó algo, solo si ya usa Amigos: al abrir la app, al volver a ella y cada 3 minutos. Con la lista abierta o con un libro viniendo en partes, más seguido. */
   async mirar(segundos) {
     if (!Permiso.aprobado()) return;
     try {
       await this.leer();
       if (this.yo && Date.now() - this.ultima >= segundos * 1000) await this.recoger();
       this.avisito();
-      this.preguntar().then(() => { if (this.libre()) return Envios.pendientes(); }).catch(e => console.warn('amigos', e));
+      this.preguntar().then(() => Envios.pendientes()).catch(e => console.warn('amigos', e));
     } catch (e) { console.warn('amigos', e); }
   },
   nombreMio: () => (Registro.datos() || {}).nombre || Ajustes.nombre || T('Alguien'),
@@ -220,7 +222,7 @@ const Amigos = {
   },
 
   /* El puntito rojo del botón de Ajustes. */
-  porResponder() { return this.d ? this.d.recibidas.length + this.d.libros.filter(x => !x.pedido).length : 0; },
+  porResponder() { return this.d ? this.d.recibidas.length + this.d.libros.filter(x => !x.pedido && !x.si).length : 0; },
   avisito() { $('#btnAjustes').classList.toggle('con-aviso', this.porResponder() > 0); },
 
   /* ---------- las ventanas de aviso: salen en la librera, a un adulto ---------- */
@@ -318,7 +320,7 @@ const Amigos = {
     this.pintar(mal);
     clearInterval(this.reloj);
     const hasta = Date.now() + 10 * 6e4;
-    const ver = () => { if (this.abierto() && !document.hidden && Date.now() < hasta && this.d && this.d.publicada) this.recoger(); };
+    const ver = () => { if (this.abierto() && !document.hidden && Date.now() < hasta && this.d && this.d.publicada) this.recoger().then(() => Envios.pendientes()).catch(e => console.warn('amigos', e)); };
     this.reloj = setInterval(ver, 8000);
     ver();
   },

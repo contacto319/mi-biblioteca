@@ -10,7 +10,7 @@
    --------------------------------------------------------- */
 (() => {
 'use strict';
-const CODIGO = 24, VERSION = '1.20';
+const CODIGO = 25, VERSION = '1.21';
 const UA = navigator.userAgent;
 const ES_APPLE = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1); // el iPad dice ser una Mac
 const INSTALADA = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
@@ -477,17 +477,27 @@ async function agregarDeInternet(url) {
   await importar(f);
 }
 
-/* El PDF completo de un libro, para mandárselo a un amigo. */
-async function archivoPara(id, titulo) {
-  const info = infos.get(id), partes = [];
-  for (let i = 0; i * TROZO < info.tamano; i++) {
-    const t = await leer('trozos', [info.lote, i]);
-    if (!t) throw new Error('Falta un pedazo del libro');
-    partes.push(new Blob([t])); // en pedazos: así un libro grande no llena la memoria
-  }
-  const nombre = titulo.replace(/[\\/:*?"<>|\x00-\x1f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'Libro';
-  return new File(partes, nombre + '.pdf', { type: 'application/pdf' });
-}
+/* Las partes de un libro grande que está mandando un amigo, en lo que llegan todas. */
+const conPartes = (modo, hacer) => new Promise((ok, mal) => {
+  const p = indexedDB.open('partes', 1);
+  p.onupgradeneeded = () => p.result.createObjectStore('partes');
+  p.onerror = () => mal(p.error);
+  p.onsuccess = () => {
+    const t = p.result.transaction('partes', modo), r = hacer(t.objectStore('partes'));
+    t.oncomplete = () => { p.result.close(); ok(r.result); };
+    t.onabort = t.onerror = () => { p.result.close(); mal(t.error || new Error('no se pudo guardar')); };
+  };
+});
+const guardarParte = (lid, i, trozos) => conPartes('readwrite', s => s.put(trozos, [lid, i]));
+const leerParte = (lid, i) => conPartes('readonly', s => s.get([lid, i]));
+const quedarPartes = lids => conPartes('readwrite', s => {
+  const r = s.getAllKeys();
+  r.onsuccess = () => r.result.forEach(k => { if (!lids.includes(k[0])) s.delete(k); });
+  return r;
+});
+/* Para mandárselo a un amigo: cuánto pesa y sus bytes, por pedazos. */
+const tamanoLibro = id => infos.get(id).tamano;
+const leerLibro = async (id, a, b) => new Uint8Array(await leerPdf(infos.get(id), a, b));
 /* La invitación a un amigo. Sin menú de compartir (una computadora), se copia. */
 function compartirTexto(text) {
   if (navigator.share) navigator.share({ text }).catch(e => { if (e.name !== 'AbortError') Amigos.copiar(text); });
@@ -869,7 +879,7 @@ window.Android = {
   libros, guardarEstado, eliminarLibro,
   agregarLibro() { entrada.click(); },
   agregarDeInternet, recibirLibro,
-  archivoPara, compartirTexto, mandarWhatsApp,
+  tamanoLibro, leerLibro, guardarParte, leerParte, quedarPartes, compartirTexto, mandarWhatsApp,
   importar, // para las pruebas
   pdfjs, documento,
   ponerImagen, quitarImagen, ponerFondo,

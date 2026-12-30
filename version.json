@@ -1,5 +1,5 @@
 {
-  "codigo": 24,
-  "version": "1.20",
-  "novedades": "Al mantener presionado un libro, el botón ahora se llama «Compartir» y tiene un logo nuevo."
+  "codigo": 25,
+  "version": "1.21",
+  "novedades": "Ya puedes mandarle a un amigo libros de hasta 200 MB: los grandes viajan en partes de 25 MB y se arman solos en el otro aparato. Los dos necesitan esta versión."
 }
