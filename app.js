@@ -508,7 +508,7 @@ function menuLibro(l) {
     <div class="menu-libro">
       <button class="btn-grande" data-a="abrir">${T('📖 Abrir el libro')}</button>
       <button class="btn-grande gris" data-a="tipo">${T(Perfiles.hayNinos() ? '🏷️ Tipo y edad' : '🏷️ Tipo de libro')}</button>
-      ${Envios.disponible() ? `<button class="btn-grande gris" data-a="amigo">${T('👫 Mandar a un amigo')}</button>` : ''}
+      ${Envios.disponible() ? `<button class="btn-grande gris" data-a="amigo">${LOGO_COMPARTIR}${T('Compartir')}</button>` : ''}
       <button class="btn-grande gris" data-a="nombre">${T('✏️ Cambiar el nombre')}</button>
       <button class="btn-grande rojo" data-a="quitar">${T('🗑️ Quitar de la biblioteca')}</button>
       <button class="btn-grande gris" data-a="cancelar">${T('Cancelar')}</button>

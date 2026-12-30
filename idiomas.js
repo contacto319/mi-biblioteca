@@ -614,7 +614,7 @@ const EN = {
   'Se lo pedí otra vez a {nombre}': 'I asked {nombre} for it again',
   '¿Qué libro le mandas a {nombre}?': 'Which book do you want to send {nombre}?',
   'Se manda una copia: tú te quedas con el tuyo. Tus marcas no van.': 'A copy is sent: you keep yours. Your marks aren\'t included.',
-  '👫 Mandar a un amigo': '👫 Send to a friend',
+  'Compartir': 'Share',
   'Se pueden mandar libros de hasta 25 MB. Este pesa {m}.': 'You can send books of up to 25 MB. This one is {m}.',
   'Invita a alguien por WhatsApp o escribe su ID. Cuando acepte, le mandas libros directo desde la app.': 'Invite someone on WhatsApp or type their ID. Once they accept, you can send them books right from the app.',
   '📖 Mandarle un libro': '📖 Send them a book',

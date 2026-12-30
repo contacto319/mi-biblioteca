@@ -6,6 +6,8 @@
    3. Al otro le sale la ventana para recibirlo. Si llegó tarde, su app lo pide de nuevo y esta lo vuelve a mandar sola.
    Usa los amigos y el buzón de amigos.js. En 'datos' (base 'amigos'): libros (por recibir), mandados y entregados.
    --------------------------------------------------------- */
+/* El logo de compartir: dos libros que se cambian. */
+const LOGO_COMPARTIR = '<svg class="logo-compartir" viewBox="0 0 64 64" aria-hidden="true"><g transform="translate(19 38) rotate(-8) scale(1.12)"><path d="M-10-14h17a3 3 0 0 1 3 3v22a3 3 0 0 1-3 3h-17z" fill="#ef8b2c"/><path d="M-10-14h3.5v28H-10a3 3 0 0 1-3-3v-22a3 3 0 0 1 3-3z" fill="#b8610f"/><rect x="-3" y="-8.5" width="9.5" height="5.5" rx="1" fill="#fff3cf"/><path d="M-10 10.5h20" stroke="#fff3cf" stroke-width="2.2"/></g><g transform="translate(46 28) rotate(8) scale(1.12)"><path d="M-10-14h17a3 3 0 0 1 3 3v22a3 3 0 0 1-3 3h-17z" fill="#8a55c7"/><path d="M-10-14h3.5v28H-10a3 3 0 0 1-3-3v-22a3 3 0 0 1 3-3z" fill="#5f3492"/><rect x="-3" y="-8.5" width="9.5" height="5.5" rx="1" fill="#fff3cf"/><path d="M-10 10.5h20" stroke="#fff3cf" stroke-width="2.2"/></g><path d="M12 15c5-7 13-9 21-6M27 3.5l7 5.7-6.5 6.3" fill="none" stroke="#46b552" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M52 51c-5 7-13 9-21 6M37 62.5l-7-5.7 6.5-6.3" fill="none" stroke="#3d9bea" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const Envios = {
   MAXIMO: 25 * 1024 * 1024,
   TROZO: 74984,   // cerrado y escrito en letras da 100 000, lo que cabe en cada casilla de Google

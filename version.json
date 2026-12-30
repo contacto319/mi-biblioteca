@@ -1,5 +1,5 @@
 {
-  "codigo": 23,
-  "version": "1.19",
-  "novedades": "Los libros se mandan directo a tus amigos dentro de la app, cifrados de extremo a extremo. WhatsApp queda solo para las invitaciones."
+  "codigo": 24,
+  "version": "1.20",
+  "novedades": "Al mantener presionado un libro, el botón ahora se llama «Compartir» y tiene un logo nuevo."
 }

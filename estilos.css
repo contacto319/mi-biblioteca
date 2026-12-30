@@ -1131,4 +1131,5 @@ body.perfil-nino .letrero-tabla { cursor: default; }
 .envio-lista { max-height: 46vh; overflow-y: auto; margin-bottom: 10px; padding: 0 2px 6px; }
 .envio-lista .btn-grande { overflow-wrap: anywhere; }
 #dialogo > .btn-grande { width: 100%; }
+.logo-compartir { position: relative; top: -1px; width: 32px; height: 32px; margin: -10px 9px -10px 0; vertical-align: middle; }
 .amigo-id [data-libro] { margin-top: 14px; }
