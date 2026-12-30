@@ -10,17 +10,21 @@
 <meta property="og:description" content="Una librera para leer tus libros como si fueran de papel, y pasarlos entre amigos.">
 <meta property="og:image" content="https://contacto319.github.io/mi-biblioteca/iconos/icono-512.png">
 <link rel="icon" type="image/png" href="iconos/icono-192.png">
-<!-- La ID viene después del # del enlace: el navegador no se la manda a nadie, solo la lee esta página. -->
+<!-- La ID viene después del # del enlace: el navegador no se la manda a nadie, solo la lee esta página.
+     Con ?nueva (el botón «Invitar a un amigo») va primero la descarga; sin eso (compartir la ID), primero agregar. -->
 <style>
   body { margin: 0; background: #efe5cf; color: #33210f; font: 17px/1.5 Georgia, "Noto Serif", serif; }
-  main { max-width: 480px; margin: 0 auto; padding: 28px 20px 40px; background: #fbf5e7; min-height: 100vh; box-sizing: border-box; }
+  main { display: flex; flex-direction: column; max-width: 480px; margin: 0 auto; padding: 28px 20px 40px; background: #fbf5e7; min-height: 100vh; box-sizing: border-box; }
   header { text-align: center; }
   header img { width: 84px; height: 84px; border-radius: 20px; box-shadow: 0 4px 12px rgba(0,0,0,.3); }
   h1 { margin: 14px 0 4px; font-size: 25px; line-height: 1.25; color: #2f5f2f; }
-  h2 { margin: 26px 0 8px; font-size: 19px; color: #2f5f2f; }
+  h2 { margin: 22px 0 6px; font-size: 19px; color: #2f5f2f; }
   p { margin: 6px 0 10px; }
   .boton, button { display: block; width: 100%; box-sizing: border-box; margin: 10px 0; padding: 16px; border: 0; border-radius: 14px; background: #2f6e2a; color: #fff; font: bold 18px Georgia, serif; text-align: center; text-decoration: none; cursor: pointer; }
-  .boton.claro, button { background: #e4d9bf; color: #33210f; }
+  .segundo .boton, #copiar { background: #e4d9bf; color: #33210f; }
+  #otro { margin: 0; padding: 12px; background: none; color: #2f5f2f; font-size: 16px; text-decoration: underline; }
+  #bajar.segundo { order: 1; }
+  .final { order: 2; }
   .id { padding: 14px; border-radius: 14px; background: #fff; text-align: center; box-shadow: 0 1px 3px rgba(80,50,20,.25); }
   .id b { display: block; font: bold clamp(21px, 6.6vw, 28px) Consolas, Menlo, monospace; white-space: nowrap; }
   small { color: #6b543a; }
@@ -29,69 +33,84 @@
 </head>
 <body>
 <main>
-  <header><img src="iconos/icono-192.png" alt=""><h1 data-t="Te invitaron a Mi Biblioteca">Te invitaron a Mi Biblioteca</h1>
-    <p data-t="Una librera para leer tus libros como si fueran de papel, y pasarlos entre amigos.">Una librera para leer tus libros como si fueran de papel, y pasarlos entre amigos.</p></header>
+  <header><img src="iconos/icono-192.png" alt=""><h1 data-t>Te invitaron a Mi Biblioteca</h1>
+    <p data-t>Una librera para leer tus libros como si fueran de papel, y pasarlos entre amigos.</p></header>
 
-  <p id="mal" hidden data-t="A este enlace le falta la ID. Pide a tu amigo que te lo mande otra vez.">A este enlace le falta la ID. Pide a tu amigo que te lo mande otra vez.</p>
+  <p id="mal" hidden data-t>A este enlace le falta la ID. Pide a tu amigo que te lo mande otra vez.</p>
 
-  <section id="android" hidden>
-    <h2 data-t="Si ya tienes la app">Si ya tienes la app</h2>
-    <a id="abrir" class="boton" data-t="Agregar a mi amigo">Agregar a mi amigo</a>
-    <h2 data-t="Si todavía no la tienes">Si todavía no la tienes</h2>
-    <p data-t="Descárgala, instálala y vuelve a tocar el botón de arriba.">Descárgala, instálala y vuelve a tocar el botón de arriba.</p>
-    <a class="boton claro" href="https://github.com/contacto319/biblioteca-oscar/releases/latest/download/Mi_Biblioteca.apk" data-t="Descargar para Android">Descargar para Android</a>
+  <section id="bajar">
+    <h2 id="tituloBajar"></h2>
+    <div data-en="android">
+      <p data-t>Toca el botón. Cuando termine de bajar, ábrela y toca «Instalar».</p>
+      <a class="boton" href="https://github.com/contacto319/biblioteca-oscar/releases/latest/download/Mi_Biblioteca.apk" data-t>Descargar para Android</a>
+    </div>
+    <div data-en="apple">
+      <p data-t>Toca el botón. Después, en Safari, toca compartir y elige «Agregar a Inicio».</p>
+      <a class="boton" href="./" data-t>Abrir para iPhone y iPad</a>
+    </div>
+    <button id="otro"></button>
   </section>
 
-  <section id="apple" hidden>
-    <h2 data-t="Si ya tienes la app">Si ya tienes la app</h2>
-    <p data-t="Copia la ID de abajo. Abre Mi Biblioteca desde su ícono, entra en Ajustes, toca Amigos y pégala.">Copia la ID de abajo. Abre Mi Biblioteca desde su ícono, entra en Ajustes, toca Amigos y pégala.</p>
-    <h2 data-t="Si todavía no la tienes">Si todavía no la tienes</h2>
-    <p data-t="Ábrela en Safari, toca compartir y elige «Agregar a Inicio». Después haz lo de arriba.">Ábrela en Safari, toca compartir y elige «Agregar a Inicio». Después haz lo de arriba.</p>
-    <a class="boton claro" href="./" data-t="Abrir para iPhone y iPad">Abrir para iPhone y iPad</a>
+  <section id="agregar">
+    <h2 id="tituloAgregar"></h2>
+    <div data-en="android">
+      <p id="vuelve" data-t>Cuando la tengas, vuelve a este enlace y toca aquí:</p>
+      <a id="abrir" class="boton" data-t>Agregar a mi amigo</a>
+    </div>
+    <p data-en="apple" data-t>Copia la ID de abajo. Abre Mi Biblioteca desde su ícono, entra en Ajustes, toca Amigos y pégala.</p>
+    <div class="id"><small data-t>La ID de tu amigo</small><b id="id"></b></div>
+    <button id="copiar" data-t>Copiar la ID</button>
   </section>
 
-  <section id="codigo" hidden>
-    <h2 data-t="La ID de tu amigo">La ID de tu amigo</h2>
-    <div class="id"><b id="id"></b></div>
-    <button id="copiar" data-t="Copiar la ID">Copiar la ID</button>
-  </section>
-
-  <p><small data-t="Cada persona nueva necesita la aprobación de EducaT-e para usar la app. Tu amigo también tendrá que aceptarte.">Cada persona nueva necesita la aprobación de EducaT-e para usar la app. Tu amigo también tendrá que aceptarte.</small></p>
+  <p class="final"><small data-t>Cada persona nueva necesita la aprobación de EducaT-e para usar la app. Tu amigo también tendrá que aceptarte.</small></p>
 </main>
 <script>
 const EN = {
   'Te invitaron a Mi Biblioteca': 'You were invited to Mi Biblioteca',
   'Una librera para leer tus libros como si fueran de papel, y pasarlos entre amigos.': 'A bookcase to read your books as if they were made of paper, and pass them between friends.',
   'A este enlace le falta la ID. Pide a tu amigo que te lo mande otra vez.': 'This link is missing the ID. Ask your friend to send it again.',
+  '1. Descarga la app': '1. Get the app', 'Descarga la app': 'Get the app',
+  '2. Agrega a tu amigo': '2. Add your friend',
   'Si ya tienes la app': 'If you already have the app',
-  'Agregar a mi amigo': 'Add my friend',
   'Si todavía no la tienes': "If you don't have it yet",
-  'Descárgala, instálala y vuelve a tocar el botón de arriba.': 'Download it, install it and tap the button above again.',
+  'Toca el botón. Cuando termine de bajar, ábrela y toca «Instalar».': 'Tap the button. When it finishes downloading, open it and tap “Install”.',
   'Descargar para Android': 'Download for Android',
-  'Copia la ID de abajo. Abre Mi Biblioteca desde su ícono, entra en Ajustes, toca Amigos y pégala.': 'Copy the ID below. Open Mi Biblioteca from its icon, go to Settings, tap Friends and paste it.',
-  'Ábrela en Safari, toca compartir y elige «Agregar a Inicio». Después haz lo de arriba.': 'Open it in Safari, tap share and choose “Add to Home Screen”. Then follow the steps above.',
+  'Toca el botón. Después, en Safari, toca compartir y elige «Agregar a Inicio».': 'Tap the button. Then, in Safari, tap share and choose “Add to Home Screen”.',
   'Abrir para iPhone y iPad': 'Open for iPhone and iPad',
+  '¿Tienes iPhone o iPad? Toca aquí': 'Have an iPhone or iPad? Tap here',
+  '¿Tienes Android? Toca aquí': 'Have an Android? Tap here',
+  'Cuando la tengas, vuelve a este enlace y toca aquí:': 'Once you have it, come back to this link and tap here:',
+  'Agregar a mi amigo': 'Add my friend',
+  'Copia la ID de abajo. Abre Mi Biblioteca desde su ícono, entra en Ajustes, toca Amigos y pégala.': 'Copy the ID below. Open Mi Biblioteca from its icon, go to Settings, tap Friends and paste it.',
   'La ID de tu amigo': "Your friend's ID",
   'Copiar la ID': 'Copy the ID',
   'Cada persona nueva necesita la aprobación de EducaT-e para usar la app. Tu amigo también tendrá que aceptarte.': 'Every new person needs approval from EducaT-e to use the app. Your friend also has to accept you.',
   'Copiada ✓': 'Copied ✓', 'Mantén el dedo sobre la ID para copiarla': 'Hold your finger on the ID to copy it',
 };
-const ingles = !/^es/i.test(navigator.language || 'es'), T = t => (ingles && EN[t]) || t, $ = i => document.getElementById(i);
-if (ingles) { document.documentElement.lang = 'en'; document.title = T('Te invitaron a Mi Biblioteca'); }
-document.querySelectorAll('[data-t]').forEach(e => { e.textContent = T(e.dataset.t); });
+const ingles = !/^es/i.test(navigator.language || 'es'), T = t => ((ingles && EN[t]) || t).replace('T-e', 'T\u2060-\u2060e'), // que «EducaT-e» no se parta
+   $ = i => document.getElementById(i);
+if (ingles) { document.documentElement.lang = 'en'; document.title = T(document.title); }
+document.querySelectorAll('[data-t]').forEach(e => { e.textContent = T(e.textContent); });
+const ua = navigator.userAgent, nueva = /[?&]nueva\b/.test(location.search);
+let apple = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1); // el iPad dice ser una Mac
 function poner() {
   const limpia = location.hash.replace(/[^0-9A-Za-z]/g, '').toUpperCase().replace(/O/g, '0').replace(/[IL]/g, '1');
   const id = /^[0-9A-HJKMNP-TV-Z]{12}$/.test(limpia) ? limpia.replace(/(.{4})(?=.)/g, '$1-') : '';
-  const ua = navigator.userAgent, apple = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
-  $('mal').hidden = !!id;
-  $('codigo').hidden = !id;
-  $('apple').hidden = !id || !apple;
-  $('android').hidden = !id || apple;
+  $('mal').hidden = !!id || nueva;
+  $('agregar').hidden = !id;
+  $('bajar').className = nueva || !id ? '' : 'segundo';
+  $('agregar').className = nueva ? 'segundo' : '';
+  $('tituloBajar').textContent = T(nueva ? (id ? '1. Descarga la app' : 'Descarga la app') : 'Si todavía no la tienes');
+  $('tituloAgregar').textContent = T(nueva ? '2. Agrega a tu amigo' : 'Si ya tienes la app');
+  $('vuelve').hidden = !nueva;
+  $('otro').textContent = T(apple ? '¿Tienes Android? Toca aquí' : '¿Tienes iPhone o iPad? Toca aquí');
+  document.querySelectorAll('[data-en]').forEach(e => { e.hidden = (e.dataset.en === 'apple') !== apple; });
   $('id').textContent = id;
   if (id) $('abrir').href = 'intent://amigo/' + id + '#Intent;scheme=mibiblioteca;end';
 }
 poner();
 addEventListener('hashchange', poner);
+$('otro').onclick = () => { apple = !apple; poner(); };
 $('copiar').onclick = async () => {
   try { await navigator.clipboard.writeText($('id').textContent); $('copiar').textContent = T('Copiada ✓'); } catch (e) { $('copiar').textContent = T('Mantén el dedo sobre la ID para copiarla'); }
 };

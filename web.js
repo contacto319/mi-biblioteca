@@ -10,7 +10,7 @@
    --------------------------------------------------------- */
 (() => {
 'use strict';
-const CODIGO = 21, VERSION = '1.17';
+const CODIGO = 22, VERSION = '1.18';
 const UA = navigator.userAgent;
 const ES_APPLE = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1); // el iPad dice ser una Mac
 const INSTALADA = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
@@ -498,6 +498,14 @@ function compartirTexto(text) {
   else Amigos.copiar(text);
 }
 
+/* La invitación, directo en WhatsApp. En el iPad, que muchas veces no lo tiene, sale el menú de compartir. */
+function mandarWhatsApp(text) {
+  const t = encodeURIComponent(text);
+  if (/iPhone|iPod/.test(UA)) location.href = 'whatsapp://send?text=' + t;
+  else if (ES_APPLE) compartirTexto(text);
+  else window.open('https://wa.me/?text=' + t, '_blank', 'noopener');
+}
+
 /* La copia que mandó un amigo: si ya hay un libro con ese nombre, quedan los dos. */
 async function recibirLibro(f) {
   while (importando) await dormir(200);
@@ -865,7 +873,7 @@ window.Android = {
   libros, guardarEstado, eliminarLibro,
   agregarLibro() { entrada.click(); },
   agregarDeInternet, recibirLibro,
-  puedeCompartir, archivoPara, compartirLibro, compartirTexto,
+  puedeCompartir, archivoPara, compartirLibro, compartirTexto, mandarWhatsApp,
   importar, // para las pruebas
   pdfjs, documento,
   ponerImagen, quitarImagen, ponerFondo,

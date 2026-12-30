@@ -1,5 +1,5 @@
 {
-  "codigo": 21,
-  "version": "1.17",
-  "novedades": "Amigos: agrega a otra persona con su ID y mándense copias de libros, cifradas. Botones de Actualizar y Ayuda al abrir los Ajustes, y el registro comprueba tu correo."
+  "codigo": 22,
+  "version": "1.18",
+  "novedades": "Botón nuevo «Invitar a un amigo»: manda por WhatsApp el enlace para tener la app en Android, iPhone o iPad."
 }

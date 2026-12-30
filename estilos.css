@@ -1065,8 +1065,9 @@ body.perfil-nino .letrero-tabla { cursor: default; }
 .puerta .ajuste-texto small { overflow-wrap: anywhere; }
 .puerta.peligro b { color: #b3261e; }
 /* Actualizar y Ayuda: dos botones juntos arriba de los Ajustes */
-.atajos { display: flex; gap: 10px; margin-bottom: 14px; }
+.atajos { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
 .atajo { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 12px 10px; border-radius: 14px; text-align: left; font: inherit; color: #fff; background: linear-gradient(#4f9a45, #2f6e2a); box-shadow: 0 3px 0 #1d4a1a, 0 5px 10px rgba(0,0,0,.25); }
+.atajo.ancho { flex-basis: 100%; }
 .atajo:active { transform: translateY(2px); box-shadow: 0 1px 0 #1d4a1a; }
 .atajo .ajuste-texto { flex: 1 1 0; }
 .atajo .ajuste-texto b { color: #fff; }
@@ -1085,6 +1086,7 @@ body.perfil-nino .letrero-tabla { cursor: default; }
 #amigosLista h3 { margin: 22px auto 8px; font-family: Georgia, serif; font-size: 18px; color: #2f5f2f; }
 #amigosLista > p { font-size: 15px; line-height: 1.45; }
 #amigosLista > .btn-grande { display: block; width: 100%; }
+#amigosLista .atajo { font-size: 17px; }
 .amigo-id { padding: 16px; border-radius: 16px; background: rgba(255, 253, 246, .8); box-shadow: 0 1px 3px rgba(80,50,20,.22); text-align: center; }
 .amigo-id small { display: block; font-size: 13.5px; color: #7a6248; }
 .amigo-id > b { display: block; margin: 4px 0 12px; font: bold clamp(22px, 7.4vw, 30px)/1.2 Consolas, Menlo, "Roboto Mono", monospace; letter-spacing: .02em; white-space: nowrap; user-select: text; -webkit-user-select: text; }

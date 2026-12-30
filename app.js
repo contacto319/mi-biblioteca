@@ -2319,6 +2319,10 @@ const Ajustes = {
     this.ponerEstilos();
     Sonido.tocar('tic', 0.5);
   },
+  /* Un botón verde de los de arriba. El detalle llega ya traducido. */
+  atajo(id, ico, titulo, detalle, clase = '') {
+    return `<button id="${id}" class="atajo ${clase}"><span class="ajuste-ico">${ico}</span><span class="ajuste-texto"><b>${T(titulo)}</b><small>${detalle}</small></span></button>`;
+  },
   fila(ico, titulo, detalle, control, extra = '') {
     return `<div class="ajuste ${extra}"><span class="ajuste-ico">${ico}</span>
       <div class="ajuste-texto"><b>${T(titulo)}</b>${detalle ? `<small>${T(detalle)}</small>` : ''}</div>${control}</div>`;
@@ -2384,10 +2388,9 @@ const Ajustes = {
     inicio() {
       const nombres = Perfiles.lista.length ? [Perfiles.uno('yo'), ...Perfiles.lista].map(p => p.nombre).join(', ') : '';
       const nueva = Actualizacion.nueva, v = Actualizacion.version().nombre || '';
-      const atajo = (id, ico, titulo, detalle, clase = '') => `<button id="${id}" class="atajo ${clase}"><span class="ajuste-ico">${ico}</span><span class="ajuste-texto"><b>${T(titulo)}</b><small>${detalle}</small></span></button>`;
       return `<div class="atajos">` +
-        (Actualizacion.activa() ? atajo('ajVersion', '🔄', 'Actualizar', nueva ? T('¡Ya salió la {v}!', { v: esc(nueva.version) }) : T('Versión {v}', { v: esc(v) }), nueva ? 'hay' : '') : '') + // en Google Play actualiza la tienda
-        atajo('ajAyuda', '❓', 'Ayuda', T('Cómo se usa')) + `</div><div class="ajuste-grupo-caja">` +
+        (Actualizacion.activa() ? this.atajo('ajVersion', '🔄', 'Actualizar', nueva ? T('¡Ya salió la {v}!', { v: esc(nueva.version) }) : T('Versión {v}', { v: esc(v) }), nueva ? 'hay' : '') : '') + // en Google Play actualiza la tienda
+        this.atajo('ajAyuda', '❓', 'Ayuda', T('Cómo se usa')) + this.atajo('ajInvitar', '💌', 'Invitar a un amigo', T('Mándale la app por WhatsApp'), 'ancho') + `</div><div class="ajuste-grupo-caja">` +
         this.fila('🌙', 'Luz de noche', 'Hojas más cálidas para leer de noche', this.interruptor('ajNoche', this.noche)) +
         this.puerta('ajPerfiles', '👥', 'Perfiles', nombres ? esc(nombres) : 'Uno para cada persona, también para niños') +
         (Cifrado.hay() ? this.puerta('ajAmigos', '👫', 'Amigos', Amigos.porResponder() ? '🔴 Tienes una solicitud' : 'Conéctate con otras personas por su ID') : '') +
@@ -2459,6 +2462,7 @@ const Ajustes = {
     al('ajTerminos', () => Terminos.abrir());
     al('ajBorrar', () => Privacidad.borrar());
     al('ajVersion', () => Actualizacion.buscar(true));
+    al('ajInvitar', () => Amigos.invitar());
     al('ajAyuda', () => $('#ayudaLector').classList.remove('oculto'));
     al('ajVoz', () => { if (Audiolibro.disponible()) Android.vozAjustes(); else avisar(T('El audiolibro funciona en el teléfono.')); });
     al('ajCreditos', () => Dialogo.preguntar(T('Créditos del diccionario'),

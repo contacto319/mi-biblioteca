@@ -6,7 +6,7 @@
    cerrado hasta que el otro lo recoge (google/Permisos.gs).
    La lista de amigos y las llaves viven en este aparato, en la base 'amigos'. Solo los adultos entran aquí.
    --------------------------------------------------------- */
-const ENLACE_AMIGO = 'https://contacto319.github.io/mi-biblioteca/amigo.html#';
+const PAGINA_AMIGO = 'https://contacto319.github.io/mi-biblioteca/amigo.html', ENLACE_AMIGO = PAGINA_AMIGO + '#';
 const AMIGOS_MAXIMOS = 50;
 const Amigos = {
   yo: null, d: null, base: null, viendo: null, eligiendo: false, reloj: null, recogiendo: null, ultima: 0, sinRed: false,
@@ -246,7 +246,31 @@ const Amigos = {
     if (que === 'si') await this.aceptar(x.id); else if (que === 'no') await this.rechazar(x.id);
   },
 
-  /* ---------- el enlace de WhatsApp ---------- */
+  /* ---------- INVITAR A UN AMIGO: abre WhatsApp con el mensaje ya escrito y ahí se elige a quién ----------
+     Un solo enlace: la página reconoce el teléfono y ofrece la descarga para Android o para iPhone y iPad. */
+  async invitar() {
+    if (this.invitando || !await Perfiles.permiso()) return;
+    this.invitando = true;
+    try {
+      const lista = () => !!(this.d && this.d.publicada);
+      if (Cifrado.hay()) {
+        await this.leer().catch(e => console.warn('amigos', e));
+        if (!lista()) { // la primera vez hay que crear la ID, y eso tarda: después se pide un toque más, que el iPhone exige para salir a otra app
+          avisar(T('Preparando tu invitación…'), 6000);
+          await this.preparar().catch(e => console.warn('amigos', e)); // sin internet va el enlace solo, sin la ID
+          $('#aviso').classList.remove('visible');
+          if (!await Dialogo.preguntar(T('Tu invitación está lista'), T('Se abrirá WhatsApp para que elijas a quién mandársela.'),
+            [{ texto: T('Cancelar'), clase: 'gris', valor: false }, { texto: T('Abrir WhatsApp'), valor: true }])) return;
+        }
+      }
+      const id = lista() ? Cifrado.bonita(this.yo.id) : '';
+      const texto = '📚 ' + T('Te invito a Mi Biblioteca, para leer libros como si fueran de papel y pasárnoslos.') + '\n\n' + T('Descárgala aquí, para Android, iPhone o iPad:') + '\n' + PAGINA_AMIGO + '?nueva' + (id && '#' + id) +
+        (id && '\n\n' + T('Cuando la tengas, agrégame con mi ID:') + ' ' + id);
+      if (NATIVO) Android.mandarWhatsApp(texto); else this.copiar(texto);
+    } finally { this.invitando = false; }
+  },
+
+  /* ---------- el enlace para quien ya tiene la app ---------- */
   compartirId() {
     const id = Cifrado.bonita(this.yo.id);
     const texto = T('Agrégame en Mi Biblioteca para pasarnos libros.') + '\n\n' + T('Toca aquí:') + ' ' + ENLACE_AMIGO + id + '\n\n' + T('O escribe mi ID en la app:') + ' ' + id;
@@ -323,6 +347,7 @@ const Amigos = {
       ${recibidas.map(x => `<div class="amigo-pide">${persona(x, T('Quiere agregarte') + ' · ' + Cifrado.bonita(x.id), '')}
         <div class="botones"><button class="btn-grande gris" data-no="${x.id}">${T('Rechazar')}</button><button class="btn-grande" data-si="${x.id}">${T('Aceptar')}</button></div></div>`).join('')}
       ${Envios.tarjetas()}
+      <div class="atajos">${Ajustes.atajo('amigoInvitar', '💌', 'Invitar a un amigo', T('Mándale la app por WhatsApp'), 'ancho')}</div>
       <div class="amigo-id"><small>${T('Tu ID')}</small><b>${Cifrado.bonita(this.yo.id)}</b>
         <button class="btn-grande" data-compartir>${T('📤 Compartir mi ID')}</button>
         <button class="registro-enlace" data-copiar>${T('Copiarla')}</button></div>
@@ -331,7 +356,7 @@ const Amigos = {
         <button type="submit" class="btn-grande">${T('Agregar')}</button></div>
         <p id="amigoError" role="alert"></p></form>
       <h3>${T('Mis amigos')}</h3>
-      ${lista.length || enviadas.length ? '' : `<p>${T('Todavía no hay nadie. Comparte tu ID o escribe la de otra persona.')}</p>`}
+      ${lista.length || enviadas.length ? '' : `<p>${T('Todavía no hay nadie. Invita a un amigo o escribe la ID de otra persona.')}</p>`}
       ${lista.map(x => `<button class="amigo-puerta" data-ver="${x.id}">${persona(x, x.comprobado ? '✅ ' + T('Seguridad comprobada') : T('Conectados'), '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></svg>')}</button>`).join('')}
       ${enviadas.map(x => persona(x, '⏳ ' + T('Esperando a que acepte'), `<button class="registro-enlace" data-anular="${x.id}">${T('Quitar')}</button>`)).join('')}
       <p class="amigo-nota">🔒 ${T('Lo que se manden va cifrado de extremo a extremo: solo lo pueden abrir los dos aparatos. EducaT-e no lo puede leer.')}</p>`;
@@ -341,6 +366,7 @@ const Amigos = {
     cada('no', id => this.preguntarRechazo(id));
     cada('ver', id => { this.viendo = id; this.pintar(); });
     cada('anular', async id => { this.d.enviadas = this.d.enviadas.filter(x => x.id !== id); await this.guardar(); this.pintar(); });
+    $('#amigoInvitar', c).onclick = () => this.invitar();
     cada('compartir', () => this.compartirId());
     cada('copiar', () => this.copiar(Cifrado.bonita(this.yo.id)));
     const f = $('#amigoForma'), i = $('#amigoId');
