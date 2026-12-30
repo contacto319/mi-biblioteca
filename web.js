@@ -10,7 +10,7 @@
    --------------------------------------------------------- */
 (() => {
 'use strict';
-const CODIGO = 22, VERSION = '1.18';
+const CODIGO = 23, VERSION = '1.19';
 const UA = navigator.userAgent;
 const ES_APPLE = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1); // el iPad dice ser una Mac
 const INSTALADA = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
@@ -477,10 +477,7 @@ async function agregarDeInternet(url) {
   await importar(f);
 }
 
-/* ---------- compartir un libro con el menú del iPhone ---------- */
-function puedeCompartir() {
-  try { return navigator.canShare({ files: [new File(['%PDF'], 'libro.pdf', { type: 'application/pdf' })] }); } catch (e) { return false; }
-}
+/* El PDF completo de un libro, para mandárselo a un amigo. */
 async function archivoPara(id, titulo) {
   const info = infos.get(id), partes = [];
   for (let i = 0; i * TROZO < info.tamano; i++) {
@@ -491,7 +488,6 @@ async function archivoPara(id, titulo) {
   const nombre = titulo.replace(/[\\/:*?"<>|\x00-\x1f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'Libro';
   return new File(partes, nombre + '.pdf', { type: 'application/pdf' });
 }
-const compartirLibro = f => navigator.share({ files: [f] });
 /* La invitación a un amigo. Sin menú de compartir (una computadora), se copia. */
 function compartirTexto(text) {
   if (navigator.share) navigator.share({ text }).catch(e => { if (e.name !== 'AbortError') Amigos.copiar(text); });
@@ -873,7 +869,7 @@ window.Android = {
   libros, guardarEstado, eliminarLibro,
   agregarLibro() { entrada.click(); },
   agregarDeInternet, recibirLibro,
-  puedeCompartir, archivoPara, compartirLibro, compartirTexto, mandarWhatsApp,
+  archivoPara, compartirTexto, mandarWhatsApp,
   importar, // para las pruebas
   pdfjs, documento,
   ponerImagen, quitarImagen, ponerFondo,

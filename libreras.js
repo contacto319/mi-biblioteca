@@ -119,35 +119,3 @@ const Ordenar = {
     });
   },
 };
-
-/* ---------- COMPARTIR: manda el PDF por WhatsApp, correo, etc. con el menú del propio aparato. Las marcas no van. ---------- */
-const Compartir = {
-  disponible() { return NATIVO && !!Android.compartirLibro && (!WEB || Android.puedeCompartir()); },
-  /* La primera vez recuerda qué se puede compartir. Lo usa también Envios. */
-  async aceptaAviso() {
-    if (!localStorage.getItem('avisoCompartir')) {
-      const si = await Dialogo.preguntar(T('Antes de compartir'),
-        T('Comparte solo libros tuyos, gratuitos o que tengas permiso de compartir. Compartir libros con derechos de autor puede ser ilegal, y quien lo envía es responsable.'),
-        [{ texto: T('Cancelar'), clase: 'gris', valor: false }, { texto: T('Entendido'), valor: true }]);
-      if (!si) return false;
-      localStorage.setItem('avisoCompartir', 'si');
-    }
-    return true;
-  },
-  async libro(l) {
-    if (!this.disponible()) { avisar(T('Este aparato no deja compartir archivos desde aquí.')); return; }
-    if (!await this.aceptaAviso()) return;
-    if (!WEB) { Android.compartirLibro(l.id, tituloDe(l)); return; }
-    // El iPhone solo abre su menú justo después de un toque: primero se prepara el archivo y luego se toca «Enviar».
-    Dialogo.abrir(`<h3>${T('Preparando el libro…')}</h3><p>${esc(tituloDe(l))}</p>`);
-    let f;
-    try { f = await Android.archivoPara(l.id, tituloDe(l)); } catch (e) { console.warn('compartir', e); }
-    if (!Dialogo.abierto) return; // se cerró mientras se preparaba
-    Dialogo.cerrar();
-    if (!f) { avisar(T('No pude preparar el libro para enviarlo.')); return; }
-    Dialogo.abrir(`<h3>${T('Listo para enviar')}</h3><p>${esc(tituloDe(l))}</p><div class="botones"><button class="btn-grande gris" data-a="no">${T('Cancelar')}</button><button class="btn-grande" data-a="si">📤 ${T('Enviar')}</button></div>`, d => {
-      $('[data-a=no]', d).onclick = () => Dialogo.cerrar();
-      $('[data-a=si]', d).onclick = () => { Dialogo.cerrar(); Android.compartirLibro(f).catch(e => { if (e.name !== 'AbortError') avisar(T('No pude abrir el menú para compartir.')); }); };
-    });
-  },
-};

@@ -509,7 +509,6 @@ function menuLibro(l) {
       <button class="btn-grande" data-a="abrir">${T('📖 Abrir el libro')}</button>
       <button class="btn-grande gris" data-a="tipo">${T(Perfiles.hayNinos() ? '🏷️ Tipo y edad' : '🏷️ Tipo de libro')}</button>
       ${Envios.disponible() ? `<button class="btn-grande gris" data-a="amigo">${T('👫 Mandar a un amigo')}</button>` : ''}
-      ${Compartir.disponible() ? `<button class="btn-grande gris" data-a="compartir">${T('📤 Compartir')}</button>` : ''}
       <button class="btn-grande gris" data-a="nombre">${T('✏️ Cambiar el nombre')}</button>
       <button class="btn-grande rojo" data-a="quitar">${T('🗑️ Quitar de la biblioteca')}</button>
       <button class="btn-grande gris" data-a="cancelar">${T('Cancelar')}</button>
@@ -524,7 +523,6 @@ function menuLibro(l) {
         if (el) abrirLibro(l, el);
       } else if (a === 'nombre') cambiarNombre(l);
       else if (a === 'tipo') Tipos.elegir(l);
-      else if (a === 'compartir') Compartir.libro(l);
       else if (a === 'amigo') Envios.aQuien(l);
       else if (a === 'quitar') {
         const ok = await Dialogo.preguntar(T('¿Quitar este libro?'),

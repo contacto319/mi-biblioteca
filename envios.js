@@ -1,5 +1,5 @@
 /* ---------------------------------------------------------
-   PASARSE LIBROS ENTRE AMIGOS: se manda una copia y cada quien se queda con la suya. Las marcas no van.
+   PASARSE LIBROS ENTRE AMIGOS: siempre directo dentro de la app, nunca por WhatsApp ni correo. Se manda una copia y cada quien se queda con la suya. Las marcas no van.
    1. El libro se parte en pedazos y cada uno se cierra aquí con una llave nueva, que solo sirve para este envío.
    2. Los pedazos cerrados pasan por el programa de Google, que los guarda en la memoria unas 6 horas y luego se borran solos
       (Permisos.gs, envio_). La llave va aparte, dentro de un mensaje cifrado entre los dos: allá no se pueden abrir.
@@ -80,7 +80,7 @@ const Envios = {
     try { await Amigos.leer(); } catch (e) { console.warn('amigos', e); return; }
     const lista = Amigos.d.lista;
     if (!lista.length) {
-      const ir = await Dialogo.preguntar(T('Primero agrega a un amigo'), T('Comparte tu ID o escribe la de la otra persona. Cuando acepte, le podrás mandar libros.'),
+      const ir = await Dialogo.preguntar(T('Primero agrega a un amigo'), T('Invita a alguien por WhatsApp o escribe su ID. Cuando acepte, le mandas libros directo desde la app.'),
         [{ texto: T('Ahora no'), clase: 'gris', valor: false }, { texto: T('Ir a Amigos'), valor: true }]);
       if (ir) Amigos.abrir();
       return;
@@ -92,29 +92,38 @@ const Envios = {
       $$('[data-para]', d).forEach(b => { b.onclick = () => { Dialogo.cerrar(); this.mandar(Amigos.uno(b.dataset.para), l); }; });
     });
   },
+  /* La primera vez recuerda qué se puede compartir. */
+  async aceptaAviso() {
+    if (localStorage.getItem('avisoCompartir')) return true;
+    const si = await Dialogo.preguntar(T('Antes de compartir'),
+      T('Comparte solo libros tuyos, gratuitos o que tengas permiso de compartir. Compartir libros con derechos de autor puede ser ilegal, y quien lo envía es responsable.'),
+      [{ texto: T('Cancelar'), clase: 'gris', valor: false }, { texto: T('Entendido'), valor: true }]);
+    if (si) localStorage.setItem('avisoCompartir', 'si');
+    return si;
+  },
   async mandar(a, l) {
-    if (!a || !await Compartir.aceptaAviso()) return;
+    if (!a || !await this.aceptaAviso()) return;
     if (this.ocupado) { avisar(T('Espera a que termine el libro anterior.')); return; }
     this.ocupado = true;
     const lid = Cifrado.aTexto(crypto.getRandomValues(new Uint8Array(16))), t = this.ventana(T('Mandando a {nombre}…', { nombre: a.nombre }), tituloDe(l));
-    let mal = '';
+    let mal = '', tamano = 0;
     try {
       await this.subir(a, l, lid, t);
       Amigos.d.mandados = [...Amigos.d.mandados, { lid, para: a.id, libro: l.id, titulo: this.titulo(tituloDe(l)) }].slice(-40);
       await Amigos.guardar();
-    } catch (e) { mal = e.message || 'error'; console.warn('envío', mal); }
+    } catch (e) { mal = e.message || 'error'; tamano = e.tamano; console.warn('envío', mal); }
     this.ocupado = false;
     this.quitarVentana();
     if (!mal) {
       Sonido.tocar('pegar', 0.8);
       avisar(T('Listo. A {nombre} le saldrá el libro cuando entre a su app.', { nombre: a.nombre }), 4500);
-    } else if (mal === 'grande') this.muyGrande(l);
+    } else if (mal === 'grande') this.muyGrande(tamano);
     else if (mal !== 'cancelado') avisar(this.problema(mal, a.nombre), 5000);
   },
   async subir(a, l, lid, t) {
     const f = await this.fuente(l);
     if (!(f.tamano > 0)) throw new Error('leer');
-    if (f.tamano > this.MAXIMO) throw new Error('grande');
+    if (f.tamano > this.MAXIMO) throw Object.assign(new Error('grande'), { tamano: f.tamano });
     const partes = Math.ceil(f.tamano / this.TROZO), { envio } = await this.insistir({ a: 'envio', amigo: a.id, partes }, t);
     const clave = Cifrado.aTexto(crypto.getRandomValues(new Uint8Array(32))), k = await Cifrado.llaveDeLibro(clave), atado = lid + '|' + partes;
     await this.enViajes(partes, t, async (i, c) => {
@@ -134,11 +143,8 @@ const Envios = {
       : que === 'lleno' ? '{nombre} tiene muchos avisos sin ver. Inténtalo más tarde.'
       : 'No se pudo por ahora. Inténtalo más tarde.', { nombre });
   },
-  async muyGrande(l) {
-    const puede = Compartir.disponible();
-    const si = await Dialogo.preguntar(T('Este libro es muy grande'), T(puede ? 'Entre amigos caben libros de hasta 25 MB. Este lo puedes mandar por WhatsApp o por correo.' : 'Entre amigos caben libros de hasta 25 MB.'),
-      puede ? [{ texto: T('Cancelar'), clase: 'gris', valor: false }, { texto: T('📤 Compartir'), valor: true }] : [{ texto: T('Listo'), valor: false }]);
-    if (si) Compartir.libro(l);
+  muyGrande(tamano) {
+    return Dialogo.preguntar(T('Este libro es muy grande'), T('Se pueden mandar libros de hasta 25 MB. Este pesa {m}.', { m: this.megas(tamano) }), [{ texto: T('Listo'), valor: true }]);
   },
   /* Alguien no alcanzó a recogerlo y lo pidió otra vez: se manda solo, sin ventana. */
   async pendientes() {
